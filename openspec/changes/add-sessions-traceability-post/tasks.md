@@ -181,6 +181,7 @@
     - «Parte 8, tarea 2.1: ¿qué slug usa el post?» → «guardar-no-es-restaurar (Recomendado)».
     - «Parte 8, tarea 2.1: ¿qué título lleva el post?» → «Provisional tal cual (Recomendado)», es decir, «Guardar no es restaurar: retomar el trabajo y saber qué hizo el agente».
     - «Parte 8, tarea 2.1: ¿hay imagen destacada para el post?» → «Sin imagen, placeholder».
+    - **Actualización (2026-11-30): ya hay imagen.** El autor aportó una (WebP, 1600×900, 111 KB). Se copió sin reconvertir, porque ya cumplía formato y dimensiones, a `public/images/blog/guardar-no-es-restaurar.webp` (113.776 bytes; `sharp` da `webp` 1600×900) y el MDX lleva `image: "/images/blog/guardar-no-es-restaurar.webp"`. `npm run build` sin errores (74 páginas): el `og:image` de la página es `https://pablomeleroalonso.me/images/blog/guardar-no-es-restaurar.webp`, la imagen está en `dist/` y `dist/blog/index.html` ya no tiene ninguna tarjeta con `blog-card-media--placeholder`. Lo que sigue describe la decisión original, sin imagen.
     - Sin imagen: el MDX no lleva `image`, que el esquema admite como opcional. `npm run build` sin errores (74 páginas): la tarjeta del post en `/blog` usa `blog-card-media blog-card-media--placeholder` y el `og:image` de la página es el de por defecto (`/og-image.png`, que existe en `dist/`).
 - [x] 2.2 Crear `src/content/blog/<slug>.mdx` con:
   - `category: "Guía"`, los tags de `design.md` (o los que cierre el autor), `series: { id: asistente-codigo-local, part: 8 }` y `draft: false` para QA real;
