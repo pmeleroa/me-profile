@@ -139,16 +139,25 @@ Tres decisiones caben en esas líneas:
 
 Los subagentes de la parte 7 tienen su propio fichero, con la sesión que los lanzó en su `meta`, y el principal apunta a él con un registro `subagent`. Los comandos en segundo plano de la parte 5 dejan un `task` al empezar y otro al acabar.
 
-Al probarlo encontré un agujero en «todo se guarda». El bucle escribía los `tool_result` de un turno todos juntos, al final. Si el turno tenía un `Edit` y después un `Bash`, y cortabas en la pregunta del `Bash`, el `Edit` ya se había ejecutado y su resultado no quedaba en ningún sitio. Ahora cada resultado se escribe al acabar su llamada ([`src/core/loop.ts`](https://github.com/pmeleroa/lab-harness-local/blob/parte-8/src/core/loop.ts)):
+Al probarlo encontré un agujero en «todo se guarda». El bucle escribía los `tool_result` de un turno todos juntos, al final. Si el turno tenía un `Edit` y después un `Bash`, y cortabas en la pregunta del `Bash`, el `Edit` ya se había ejecutado y su resultado no quedaba en ningún sitio. Ahora cada resultado se escribe al acabar su llamada. La primera versión del arreglo esperaba a que acabara todo el lote de lecturas en paralelo, y la revisión de la PR señaló el mismo agujero ahí: una lectura ya terminada, junto a otra esperando permiso, se perdía si cortabas en la pregunta. Por eso cada llamada del lote persiste su resultado cuando acaba ([`src/core/loop.ts`](https://github.com/pmeleroa/lab-harness-local/blob/parte-8/src/core/loop.ts)):
 
 ```ts
-// Cada resultado se escribe al acabar su llamada (o su lote en paralelo), en orden: un corte a mitad de turno no
-// pierde los de las tools que ya corrieron. Al leer, los mensajes de usuario seguidos se fusionan en uno.
-const done = (rs: ToolResultBlock[]) => {
+const persist = (r: ToolResultBlock) =>
+  this.deps.session.append({ type: "message", ts: now(), message: { role: "user", content: [r] } });
+const flush = async () => {
+  const rs = await Promise.all(
+    batch.map(async (c) => {
+      const r = await this.executeOne(c, signal);
+      persist(r);
+      return r;
+    }),
+  );
   results.push(...rs);
-  if (rs.length) this.deps.session.append({ type: "message", ts: now(), message: { role: "user", content: rs } });
+  batch = [];
 };
 ```
+
+En el transcript los resultados van por orden de fin, y al leer se fusionan los mensajes de usuario seguidos. El orden de las llamadas solo se conserva en `results`, lo que ve el modelo.
 
 ## Retomar
 
@@ -408,7 +417,7 @@ Por eso las sesiones viven en `~/.harness/sessions` y están protegidas por capa
 
 - **Escribirlas no se puede**: una regla `deny` integrada, la primera que mira el motor, que gana a cualquier `allow` y también a `bypass`.
 - **Bash y los servidores MCP no las ven**: la ruta está entre las que el sandbox de la parte 5 oculta, junto a las credenciales.
-- **Leerlas pregunta**: es una lectura fuera del workspace, y en `plan` se deniega. No se prohíbe, porque leer tus sesiones con permiso es legítimo.
+- **Leerlas pregunta**: es una lectura fuera del workspace, y en `plan` se deniega. Si el workspace es tu home, que las contiene, una regla propia sigue preguntando y `Glob` y `Grep` las omiten. No se prohíbe, porque leer tus sesiones con permiso es legítimo.
 
 La regla integrada, con su motivo:
 
