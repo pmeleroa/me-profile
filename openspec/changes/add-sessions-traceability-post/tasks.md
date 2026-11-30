@@ -275,6 +275,7 @@
     - El MDX sigue en `draft: false` (`grep -n '^draft:'` da la línea 7) solo para QA; la publicación depende de 4.3.
 - [ ] 4.3 Antes de archivar, preguntar al autor si confirma publicar este post y registrar la pregunta y la respuesta literales. Con confirmación, dejar `draft: false`. Sin ella, `draft: true` y registrar que no hubo confirmación. Verificar con `grep -n '^draft:'` sobre el MDX
   - Registro parcial (2026-11-26; **sin confirmación todavía**). Pregunta literal: «Parte 8, tarea 4.3: ¿confirmas que se publique el post «Guardar no es restaurar: retomar el trabajo y saber qué hizo el agente» (draft: false, publishDate 2026-11-26) al integrar su PR? Antes de archivar faltan el tag parte-8 (tras tu merge de la PR #7 del lab) y la comprobación de extractos y enlaces contra ese tag.» → «Aún no, quiero revisarlo». El MDX sigue en `draft: false` solo para QA; si no hay confirmación antes de archivar, pasa a `draft: true`.
+  - Nota (2026-11-30): por indicación del autor, `publishDate` pasa de 2026-11-26 a 2026-11-30, la fecha de hoy y la de tras el tag `parte-8`. La pregunta literal de arriba cita la fecha anterior; la respuesta definitiva sigue pendiente y debe citar la nueva.
 
 ## Workflow follow-up
 
