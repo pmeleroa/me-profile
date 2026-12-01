@@ -173,10 +173,12 @@ rules:
       post 5 es el-sandbox-es-la-defensa-real.mdx (change add-execution-security-post); el
       post 6 es saber-garantizar-alcanzar.mdx (change add-extensibility-post); el
       post 7 es delegar-no-es-paralelizar.mdx (change add-delegation-post); el
-      post 8 es guardar-no-es-restaurar.mdx (change add-sessions-traceability-post).
+      post 8 es guardar-no-es-restaurar.mdx (change add-sessions-traceability-post);
+      el post 9, el último, es nada-nuevo-todo-a-la-vista.mdx (change
+      add-interface-integration-post), y con él la serie queda cerrada.
       Desde el post 2 la serie es la arquitectura de un harness de agente de código,
       construida sobre un repositorio público, pmeleroa/lab-harness-local, que
-      crece parte a parte con un tag por post (parte-2 para el post 2, parte-3 para el post 3, parte-4 para el post 4, parte-5 para el post 5, parte-6 para el post 6, parte-7 para el post 7, parte-8 para el post 8).
+      crece parte a parte con un tag por post (parte-2 para el post 2, parte-3 para el post 3, parte-4 para el post 4, parte-5 para el post 5, parte-6 para el post 6, parte-7 para el post 7, parte-8 para el post 8, parte-9 para el post 9). parte-9 y v1.0.0 son el mismo commit: la primera versión GA del harness es una release de lab-harness-local, sin renombrar el repositorio, con binarios harness compilados con bun que crea su workflow de release (commit: pendiente de la release).
       Desde add-sessions-traceability-post (decisión del autor, 2026-11-26), el
       lab puede adelantarse a harness con capacidades que harness no tiene, y
       al acabar la serie será la primera versión GA del harness: lo que el lab
@@ -199,9 +201,11 @@ rules:
       y maxTokens configurable (hoy la reserva de respuesta es proporcional,
       min(maxTokens, 25 % de la ventana), y no hay opción para fijarlo).
       Pendiente sin parte asignada: descubrir la ventana con /api/ps de Ollama,
-      que solo informa de modelos cargados y es propia de Ollama. Piezas sin parte asignada: el proveedor de
-      Anthropic; decidir antes del último tag si recibe parte propia o entra en
-      un tag sin post (los gateways y 'varios modelos' siguen fuera).
+      que solo informa de modelos cargados y es propia de Ollama. El proveedor de
+      Anthropic entró en parte-9 y v1.0.0 sin parte propia: el post 9 lo
+      enumera en una lista neutra y ni el post ni el README del lab lo presentan
+      como referencia, igual que la lectura de CLAUDE.md y .claude/ (decisión
+      del autor, 2026-11-30); los gateways y 'varios modelos' siguen fuera.
       La ventana por defecto del adaptador OpenAI pasó a 4.096 tokens, con aviso
       al arrancar, en el post 3. Trabajo posterior al cierre del change
       add-write-permissions-post, fuera de él y en harness, no en el lab: arreglar el
@@ -217,7 +221,12 @@ rules:
       no entran en el post 4. El código de lab-harness-local solo avanza con el contenido del post de
       cada parte: no se adelanta al lab nada de partes posteriores aunque
       harness ya lo tenga, y no se hace una puesta al día general de módulos que
-      el post no toca (add-execution-security-post). Trabajo posterior al cierre
+      el post no toca (add-execution-security-post). Excepción del último tag
+      (decisión del autor en add-interface-integration-post, 2026-11-30):
+      parte-9 lleva todo lo de harness, también lo que el post 9 solo enumera
+      (el proveedor de Anthropic, ToolSearch, MCP por HTTP con OAuth, recursos y
+      prompts, el replay, evals/, la carga de .env y el pipeline de release),
+      porque es la 1.0. Trabajo posterior al cierre
       de add-execution-security-post, en harness y no en el lab: que la sonda de
       detectSandbox use los mismos argumentos que el wrap de bwrap (dentro de un
       contenedor que tapa /proc la sonda pasa y cada comando falla con «Can't
@@ -251,16 +260,17 @@ rules:
       (revisión de la PR #6 del lab, 2026-11-26); harness tenía el mismo fallo
       (su evaluate solo convertía ask en deny) y lo corrigió en master
       (762730a, 2026-11-26), así que en plan los dos se comportan igual.
-      Quedan para la parte 9 /agents, el consumo de los subagentes en el pie,
-      su sección de /context y los turnos automáticos de la interfaz (quiet y
+      La parte 9 trajo /agents, el consumo de los subagentes en el pie, su
+      sección de /context y los turnos automáticos de la interfaz (quiet y
       onNotify).
       Desde add-sessions-traceability-post, el lab tiene sesiones: el
       transcript JSONL (con los de los subagentes y los registros task),
       --continue, --resume y --fork-session y el aviso de tools MCP que faltan
-      al retomar. Pasan a la parte 9 restoreFinished y readTasks, /resume,
+      al retomar. La parte 9 trajo restoreFinished y readTasks, /resume,
       /sessions, /fork n (dropPrompts de forkSession) y /tasks, y el resumen
       completo de cada sesión (summarizeSession) que usa su menú. Diferencias
-      del lab pendientes de llevar a harness: el registro approval (con
+      del lab con harness (desde v1.0.0 el lab es el harness y tiene todo lo de
+      harness, pero harness no tiene esto): el registro approval (con
       Decision.origin en el motor y ruleSource en las reglas), meta.contextWindow,
       las sesiones en ~/.harness/sessions/<clave del workspace>/ y su
       protección (una deny integrada de escritura que gana a bypass, la ruta
@@ -271,14 +281,25 @@ rules:
       sus transcripts están en <workspace>/.harness/sessions, así que el agente
       los lee sin preguntar (también con Grep, que usa --hidden), los puede
       reescribir, y desde otra sesión lee lo que aquella leyó fuera del
-      workspace con un permiso de una vez.
-      Convergencia pendiente sin parte asignada: una capa de settings de
-      usuario en el lab, que traería mcp.readOnly (hoy, en plan no pasa ninguna
-      tool MCP) y las raíces de usuario de skills y subagentes.
+      workspace con un permiso de una vez. Desde add-interface-integration-post,
+      además: el origen unattended del registro approval (sin terminal, una
+      pregunta que nadie contesta ya no se apunta como del usuario), el registro
+      reasoning (el razonamiento del modelo se guarda y retomar no lo carga),
+      la protección de todo ~/.harness (la capa de settings de usuario puede
+      abrir el sandbox y activar bypass), el prompt posicional junto a -p,
+      todo servidor MCP stdio dentro del sandbox y el system prompt del lab con
+      AGENTS.md y, si no hay, CLAUDE.md. Qué pasa con el repositorio harness
+      ahora que el lab es su 1.0 queda como pregunta abierta (respuesta literal
+      del autor el 2026-12-01: «Pregunta abierta»). La capa de settings de
+      usuario (con mcp.readOnly y las raíces de usuario de skills y
+      subagentes) entró en la parte 9 con /model.
       Solo entran temas relacionados con
       el harness local. 'Varios modelos', 'elección de modelo' y 'cuándo local
       no basta' quedan fuera de la serie; los dos últimos tienen su propia
-      entrada de trabajo futuro, y el gateway LiteLLM la suya. Cada post de la
+      entrada de trabajo futuro, y el gateway LiteLLM la suya. Desde la parte 9
+      (decisión del autor, 2026-11-30) entra la mecánica de cambiar de modelo
+      (/models, /model y el meta que deja), sin justificar el cambio: los
+      criterios para elegir modelo siguen fuera. Cada post de la
       serie debe: no justificar por qué ejecutar en local; no usar el ángulo
       corporativo ni de aprobación de la empresa; no nombrar productos
       comerciales como referencia del asistente; escribir el contenido técnico
@@ -291,12 +312,11 @@ rules:
       (las respuestas y los resultados grabados) y en modo exec (ejecutando las
       herramientas de verdad), apoyado en el registro approval del lab para
       reproducir las decisiones de permisos; y las evals de harness (evals/),
-      que tienen que llegar al lab antes del último tag de la serie del
-      asistente. El replay de harness ya lee los transcripts del lab sin
-      conversión (comprobado en add-sessions-traceability-post) y pasa por alto
-      approval; su comparación de divergencias tendrá que fusionar los mensajes
-      de usuario seguidos, porque el lab escribe cada tool_result al acabar su
-      llamada. Decisión pendiente: si esta serie absorbe el post ya publicado
+      que llegaron al lab con la 1.0. Desde v1.0.0 (parte-9), el replay
+      (harness replay, en modo stub) y evals/ (npm run evals) están en el lab:
+      el replay compara la conversación fusionada como al retomar, toma la
+      ventana del meta del lab y pasa por alto approval y reasoning; falta el
+      modo exec. El post 9 solo los enumera. Decisión pendiente: si esta serie absorbe el post ya publicado
       golden-sets-y-pipelines-de-evaluacion.mdx y las entradas de 'quién evalúa
       al evaluador', NVIDIA SkillEvaluator y cómo elegir modelo."
     - "Trabajo futuro pendiente (blog): post independiente, fuera de la serie
@@ -317,9 +337,11 @@ rules:
       GitHub no admitía Dynamic Client Registration (issue #1404 de
       github/github-mcp-server), así que hace falta una OAuth App propia;
       harness ya acepta clientId/clientSecret y el callback en 127.0.0.1; y el
-      binario local de github-mcp-server v2.1.0 trae --oauth-client-id. No se
-      hacen afirmaciones de uso sin ejecución propia. No reabre 'varios
-      modelos'."
+      binario local de github-mcp-server v2.1.0 trae --oauth-client-id. Desde
+      v1.0.0 el código está en el lab (MCP por HTTP, /mcp login y las
+      credenciales en ~/.harness/mcp-auth), sin probar contra un servidor real;
+      el post 9 solo lo enumera. No se hacen afirmaciones de uso sin ejecución
+      propia. No reabre 'varios modelos'."
     - "Trabajo futuro pendiente (blog): post independiente, fuera de la serie
       de guías sobre el asistente de código local, sobre cómo elegir un modelo
       para un asistente de código local. Categoría propuesta: Análisis, porque
@@ -336,7 +358,13 @@ rules:
       local. Para medir con tareas propias puede reutilizar el pipeline del
       post golden-sets-y-pipelines-de-evaluacion.mdx (repositorio
       pmeleroa/lab-golden-set-eval: eval.py acepta --modelo), con un golden
-      set propio de tareas de código."
+      set propio de tareas de código. Desde la parte 9 la mecánica de cambiar
+      de modelo existe en el harness (/models, /model y su meta en el
+      transcript); los criterios para elegirlo siguen siendo de este post. En
+      el piloto 1 de la parte 9, qwen3:8b razonó 3.200-4.150 tokens al
+      planificar o editar varios ficheros y, con la reserva de respuesta en
+      min(4096, 25 % de la ventana), el recorrido pasó a un cambio por mensaje:
+      un dato para este post, no una comparación hecha."
     - "Trabajo futuro pendiente (blog): segunda parte independiente de
       golden-sets-y-pipelines-de-evaluacion.mdx, 'quién evalúa al
       evaluador'. Categoría propuesta: Guía. Usaría una tarea con salida

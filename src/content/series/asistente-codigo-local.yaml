@@ -19,5 +19,5 @@ parts:
     summary: "Subagentes que leen en su propia ventana y devuelven solo un informe: tipos especializados, permisos que solo restringen y el modo plan, y lo que cuesta delegar, medido."
   - title: "Guardar no es restaurar: retomar el trabajo y saber qué hizo el agente"
     summary: "Un transcript al que solo se añade, retomar y bifurcar una sesión, lo que retomar deja fuera a propósito y un registro de quién autorizó cada acción, leído con jq."
-  - title: "Interfaz e integración"
-    summary: "Una TUI con los comandos /compact, /context, /resume, /sessions, /fork n y /tasks (con las tareas terminadas que se restauran al retomar, restoreFinished), y un modo sin interfaz para usar el harness desde scripts y CI."
+  - title: "Nada nuevo, todo a la vista: la interfaz del harness y su versión 1.0"
+    summary: "Una interfaz de terminal que enseña lo que el harness ya tenía y te deja manejarlo, con el menú de / como índice de la serie, un modo sin interfaz para scripts y el lab convertido en un binario 1.0."
