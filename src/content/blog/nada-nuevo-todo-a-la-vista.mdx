@@ -59,7 +59,7 @@ Sin pregunta y con una terminal, `harness` (o `npm run dev` desde el clon) abre 
  modelo qwen2.5:7b · modo default · ctx ▕██░░░░░░░░▏ 3.2k/16k 20% · sesión c… Ctrl+C dos veces sale
 ```
 
-Las pantallas de esta guía son texto: un emulador de terminal las tomó de una sesión real, sin colores y sin las líneas en blanco del final. Cada bloque es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
+Las pantallas de esta guía son texto: un emulador de terminal las tomó de una sesión real, sin colores y sin las líneas en blanco del final. La única excepción es una imagen del recorrido, que conserva los colores. Cada bloque es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
 
 <figure style={{margin: "2rem 0"}}>
   <div role="img" aria-label="El menú de barra como índice de la serie. /context, /compact y /clear abren la gestión de la ventana de la parte 3. /mode y las preguntas de permiso, los permisos y el sandbox de las partes 4 y 5, y el modo plan de la parte 7. /tasks y /stop, lo que corre en segundo plano, de las partes 5 y 7. /skills, /mcp y cada skill como comando, la extensibilidad de la parte 6. /agents, los subagentes de la parte 7. /sessions, /resume y /fork, las sesiones de la parte 8. /models y /model, la mecánica de cambiar de modelo, de esta parte. La parte 2 no tiene comando: es el flujo de eventos que la interfaz dibuja." style={{maxWidth: "40rem", marginInline: "auto", fontSize: "0.85rem", color: "var(--color-text)"}}>
@@ -199,6 +199,11 @@ npm run dev -- --workspace ~/tienda-demo --context-window 16384
 ```
 
 **El plan.** Con `/mode plan`, el modelo solo puede leer: lee `src/pricing.ts` y propone un plan en cinco pasos. Después, `/mode default`, y a cambiar.
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-permiso.webp" width="1600" height="900" loading="lazy" decoding="async" style={{display: "block", width: "100%", height: "auto", borderRadius: "10px"}} alt="La interfaz del harness en la sesión publicada. Arriba, el pie del turno del plan: end_turn, qwen3:8b, 2 turnos, 1 tool, 52.1s y el contexto en 5.6k de 16k, un 34 %. Debajo, /mode default y el mensaje «Haz el primer cambio: en src/pricing.ts, las constantes y la función shipping. Léelo antes con Read y usa Edit.». El modelo razona unos 1769 tokens, hace un Read de src/cart.ts, razona otros 2076 y, en un recuadro amarillo, pide permiso: Edit src/pricing.ts, write /home/lector/tienda-demo/src/pricing.ts, con las opciones «Sí, esta vez», «No» y «No, y explicar por qué…»." />
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>El primer cambio de la sesión publicada, con sus colores: tras <code>/mode default</code>, el modelo lee, razona y pide permiso para editar <code>src/pricing.ts</code>. Son 24 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
+</figure>
 
 **Un cambio por mensaje.** El primer piloto lo pidió todo de una vez, y tres de sus diecisiete prompts acabaron cortados por `max_tokens`. La reserva para la respuesta es `min(4096, 25 % de la ventana)` desde la [parte 3](/blog/compactar-es-lo-facil), con el razonamiento dentro, y planificar o editar tres ficheros a la vez llevó a `qwen3:8b` a razonar entre 3.200 y 4.150 tokens. Con un cambio por mensaje no hubo ningún corte. Aun así, el modelo se atascó: el `Edit` de `src/cart.ts` falló tres veces seguidas con un `old_string` que saltaba del import a `total()`. La interfaz deja decir que no y por qué, que es el «no con motivo» de la parte 4:
 

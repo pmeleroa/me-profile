@@ -268,6 +268,10 @@ Nunca se recortan el mapa, «Lo que sí añade», el binario con el modo sin int
 
 **Imagen destacada.** Se pregunta al autor en el apply. Si la aporta, va en WebP 1600×900 en `public/images/blog/<slug>.webp`, servida desde `public/` como las demás porque es también el `og:image`. Si no, se usa el placeholder de marca.
 
+**Imagen en el cuerpo** (decisión del autor en el apply, 2026-12-01). Una sola imagen del terminal, dentro de «El recorrido», tras el plan; la cabecera, la tarjeta y el `og:image` siguen con el placeholder. No sustituye a las pantallas en texto (las capturas en WebP siguen descartadas como forma de publicarlas): es una ilustración con colores, y el contenido de la pantalla va en su `alt` y en el texto.
+- **Origen:** un fotograma de la sesión publicada, no una ejecución nueva. xterm.js reproduce la salida en bruto que guardó el driver (`out.log`) hasta el final del fotograma (`ESC[?2026l`) cuya pantalla coincide carácter a carácter con la captura `08-pricing-pregunta`, a 100×60 como la demo. Se muestran 24 de sus 60 filas, en un marco de ventana con los colores del sitio, y el pie lo dice.
+- **Formato:** WebP 1600×900 (64 KB) en `public/images/blog/nada-nuevo-todo-a-la-vista-permiso.webp`, servida desde `public/` como el resto de imágenes del blog; la columna del artículo mide 760 px, así que 1600 cubre pantallas 2x. `width` y `height` en el `img` para no mover el contenido, y `loading="lazy"`.
+
 **Serie y configuración** (grupo 5 de `tasks.md`):
 
 - **El yaml de la serie:** el título y el resumen de la parte 9.
