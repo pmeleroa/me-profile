@@ -59,7 +59,7 @@ Sin pregunta y con una terminal, `harness` (o `npm run dev` desde el clon) abre 
  modelo qwen2.5:7b · modo default · ctx ▕██░░░░░░░░▏ 3.2k/16k 20% · sesión c… Ctrl+C dos veces sale
 ```
 
-Las pantallas de esta guía son texto: un emulador de terminal las tomó de una sesión real, sin colores y sin las líneas en blanco del final. La única excepción es una imagen del recorrido, que conserva los colores. Cada bloque es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
+Las pantallas de esta guía son texto: un emulador de terminal las tomó de una sesión real, sin colores y sin las líneas en blanco del final. Las únicas excepciones son dos imágenes del recorrido, que conservan los colores. Cada bloque es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
 
 <figure style={{margin: "2rem 0"}}>
   <div role="img" aria-label="El menú de barra como índice de la serie. /context, /compact y /clear abren la gestión de la ventana de la parte 3. /mode y las preguntas de permiso, los permisos y el sandbox de las partes 4 y 5, y el modo plan de la parte 7. /tasks y /stop, lo que corre en segundo plano, de las partes 5 y 7. /skills, /mcp y cada skill como comando, la extensibilidad de la parte 6. /agents, los subagentes de la parte 7. /sessions, /resume y /fork, las sesiones de la parte 8. /models y /model, la mecánica de cambiar de modelo, de esta parte. La parte 2 no tiene comando: es el flujo de eventos que la interfaz dibuja." style={{maxWidth: "40rem", marginInline: "auto", fontSize: "0.85rem", color: "var(--color-text)"}}>
@@ -261,6 +261,11 @@ Lo de la parte 3, en vivo: tras compactar, el modelo contesta en inglés y con u
   ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨    ■ Resultados de tools          512    3.1%
   ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨    · Libre                       5.7k   34.7%
 ```
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-context.webp" width="1600" height="1644" loading="lazy" decoding="async" style={{display: "block", width: "100%", height: "auto", borderRadius: "10px"}} alt="La salida entera de /context en la sesión publicada. Una cuadrícula de 10 por 10, un cuadro por cada 1 % de la ventana, coloreada por categoría, y su leyenda: contexto de qwen3:8b, 6.6k de 16k tokens, un 40 %, con 16 mensajes medidos en el último turno; system prompt 173 (1.1 %), definiciones de tools 3.6k (22.2 %), skills 113 (0.7 %), conversación 2.2k (13.2 %), resultados de tools 512 (3.1 %), libre 5.7k (34.7 %) y reserva para la respuesta 4.1k (25.0 %). Debajo, el desglose: el catálogo de skills, 1 skill y 113; las definiciones de tools, de Agent con 658 a KillShell con 89, con MCP github (1 tool) en 427; la conversación, con 1.4k de prompts del usuario, 582 de respuestas y 141 de llamadas a tools; los resultados por tool, Edit 207, Bash 165 y Read 140; y lo que más ocupa: el aviso de una tarea en segundo plano (699, 4.3 %), el resumen de la compactación (664, 4.1 %), dos respuestas (207 y 184) y el resultado de npm test (165)." />
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>La salida entera de <code>/context</code>, con sus colores: cada cuadro es un 1 % de la ventana, y debajo va el desglose que el bloque de arriba recorta. Son 48 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
+</figure>
 
 **El commit.** El modelo propuso un mensaje en inglés y sin el `(#8)` de la convención. El hook de la parte 6 lo habría dejado pasar, porque solo comprueba la forma. Lo rechacé con motivo, cargó la skill y salió bien:
 
