@@ -1,4 +1,5 @@
 ---
+import LastPartLabel from './LastPartLabel.astro';
 import { categoryColors, type BlogCategory } from '../data/blogCategories';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
   image?: string;
   readingTimeMinutes?: number;
   seriesId?: string;
+  isLastPart?: boolean; // last part of a closed series
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   image,
   readingTimeMinutes,
   seriesId,
+  isLastPart = false,
 } = Astro.props;
 
 const color = categoryColors[category];
@@ -80,9 +83,12 @@ const isoDate = publishDate.toISOString();
     <div class="blog-card-accent" style={`background: ${color};`}></div>
   </a>
   {seriesId && (
-    <a class="blog-card-series" href={`/blog/series/${seriesId}`} aria-label="Ver la serie completa">
-      <span aria-hidden="true">📚</span> Serie
-    </a>
+    <div class="blog-card-badges">
+      <a class="blog-card-series" href={`/blog/series/${seriesId}`} aria-label="Ver la serie completa">
+        <span aria-hidden="true">📚</span> Serie
+      </a>
+      {isLastPart && <LastPartLabel />}
+    </div>
   )}
 </article>
 
@@ -176,11 +182,20 @@ const isoDate = publishDate.toISOString();
 
   /* Badge de serie sobre la imagen: fondo opaco (mezcla de --color-bg con el
      acento) para que el contraste no dependa de la imagen que hay debajo. */
-  .blog-card-series {
+  .blog-card-badges {
     position: absolute;
     top: 0.75rem;
     left: 0.75rem;
     z-index: 2;
+    display: flex;
+    align-items: stretch; /* label y badge «Serie» miden lo mismo */
+    gap: 0.4rem;
+    pointer-events: none; /* solo el badge «Serie» recibe clics; el label los deja pasar a la tarjeta */
+    transition: transform var(--ease);
+  }
+
+  .blog-card-series {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -196,13 +211,18 @@ const isoDate = publishDate.toISOString();
     border-radius: var(--r-sm);
     white-space: nowrap;
     text-decoration: none;
-    transition: transform var(--ease);
   }
 
   /* El badge es hermano del enlace de la tarjeta (no puede anidarse), así que
      acompaña su elevación al pasar el ratón. */
-  .blog-card-item:has(.blog-card:hover) .blog-card-series {
+  .blog-card-item:has(.blog-card:hover) .blog-card-badges {
     transform: translateY(-3px);
+  }
+
+  /* Misma tipografía y relleno que el badge «Serie» para quedar alineados. */
+  .blog-card-badges :global(.last-part-label) {
+    font-size: 0.64rem;
+    padding: 0.3rem 0.55rem;
   }
 
   .blog-card-series:focus-visible {

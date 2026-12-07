@@ -1,4 +1,4 @@
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 // reference() returns an EntryReference with a .id property
 export function seriesIdOf(post: any): string | undefined {
@@ -13,6 +13,21 @@ export function getPublishedSeriesParts(publishedPosts: any[], seriesId: string)
   return publishedPosts
     .filter((p) => seriesIdOf(p) === seriesId)
     .sort((a, b) => a.data.series.part - b.data.series.part);
+}
+
+// A part is the last of its series only when the series is explicitly closed
+// (`complete: true`) and the part is the last position of its roadmap.
+// validateSeriesIntegrity guarantees that, for a closed series, that position
+// is also the highest published part, so no list of posts is needed here.
+export function isLastSeriesPart(seriesEntry: any, part: number | undefined): boolean {
+  return !!seriesEntry?.data.complete && part === seriesEntry.data.parts.length;
+}
+
+// Same decision for any post (cards in listings need it without the series).
+export async function isLastPartPost(post: any): Promise<boolean> {
+  const id = seriesIdOf(post);
+  if (!id) return false;
+  return isLastSeriesPart(await getEntry('series', id), post.data.series.part);
 }
 
 export interface SeriesOutlineItem {
@@ -82,6 +97,16 @@ export async function validateSeriesIntegrity(publishedPosts: any[]) {
       }
     }
 
+    // A closed series must have its final roadmap part published
+    if (entry.data.complete) {
+      const highest = Math.max(...parts.map((p) => p.part));
+      if (highest !== total) {
+        errors.push(
+          `Series "${seriesId}" is complete, but its highest published part is ${highest} and it has ${total} parts`
+        );
+      }
+    }
+
     // Check for duplicate parts
     const partsByNumber = new Map<number, string[]>();
     for (const p of parts) {
@@ -97,6 +122,13 @@ export async function validateSeriesIntegrity(publishedPosts: any[]) {
           `Series "${seriesId}" part ${partNumber} is declared by multiple posts: ${postIds.join(', ')}`
         );
       }
+    }
+  }
+
+  // A closed series with no published part at all is inconsistent too
+  for (const entry of await getCollection('series')) {
+    if (entry.data.complete && !postsBySeries.has(entry.id)) {
+      errors.push(`Series "${entry.id}" is complete, but it has no published parts`);
     }
   }
 

@@ -7,6 +7,8 @@ const seriesCollection = defineCollection({
     title: z.string(),
     description: z.string().min(1),
     image: z.string().startsWith('/').optional(),
+    // true = serie cerrada: su parte publicada más alta es la última parte.
+    complete: z.boolean().default(false),
     parts: z
       .array(z.object({ title: z.string().min(1), summary: z.string().min(1) }))
       .min(1),
