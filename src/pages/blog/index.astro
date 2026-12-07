@@ -294,7 +294,9 @@ const lastPartIds = new Set(
 <style>
   .blog-header {
     position: relative;
-    z-index: 1;
+    /* Por encima de los badges de las tarjetas (z-index 2) para que el
+       desplegable de tags, que vive en este contexto, quede encima. */
+    z-index: 3;
     padding: calc(var(--header-height) + 4rem) 0 3rem;
     text-align: center;
   }
