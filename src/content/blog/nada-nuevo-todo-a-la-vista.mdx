@@ -1,0 +1,348 @@
+---
+title: "Nada nuevo, todo a la vista: la interfaz del harness y su versión 1.0"
+description: "Novena y última guía de la serie Asistente de código local: una interfaz de terminal que enseña lo que el harness ya tenía y te deja manejarlo, un modo sin interfaz para scripts y el lab convertido en un binario 1.0."
+publishDate: 2026-12-07
+category: "Guía"
+tags: ["harness", "interfaz", "integracion", "llm-local", "ollama"]
+image: "/images/blog/nada-nuevo-todo-a-la-vista.webp"
+draft: false
+series:
+  id: asistente-codigo-local
+  part: 9
+---
+export const cmd = {padding: "0.35rem 0.6rem", border: "2px solid var(--color-accent)", background: "var(--color-accent-glow)", borderRadius: "6px", overflowWrap: "anywhere"};
+export const cel = {padding: "0.35rem 0.6rem", border: "1px solid var(--color-border-2)", borderRadius: "6px", overflowWrap: "anywhere"};
+export const caja = {padding: "0.5rem 0.7rem", border: "1px solid var(--color-border-2)", borderRadius: "6px", textAlign: "center", overflowWrap: "anywhere"};
+export const fuerte = {padding: "0.5rem 0.7rem", border: "2px solid var(--color-accent)", background: "var(--color-accent-glow)", borderRadius: "6px", textAlign: "center", overflowWrap: "anywhere"};
+export const pantalla = {display: "block", width: "100%", height: "auto", borderRadius: "10px"};
+export const pie = {marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"};
+
+Desde la parte 2, cada pregunta al harness es un proceso: `npm run dev -- "<pregunta>"`, una respuesta y fuera. Por el camino ha aprendido a cuidar su ventana, a escribir con permisos, a ejecutar en un sandbox, a extenderse, a delegar y a recordar. Pero todo eso pasa mientras miras una traza que no puedes tocar. Lo que corre en segundo plano vive lo que dura el run. Si quieres ver qué ocupa la ventana, compactar o cambiar de modo, sales y vuelves a lanzar. En la lista del [post 1](/blog/ollama-primeros-pasos-asistente-de-codigo-local) quedaba una carencia abierta: «vive en una terminal, no en tu flujo de trabajo».
+
+Esta guía es la novena y última de la serie *Asistente de código local*. En la [anterior](/blog/guardar-no-es-restaurar) el harness aprendió a recordar. Aquí gana una interfaz de terminal, y la idea es esta: **la interfaz no añade capacidades: muestra lo que el harness ya tenía y te deja manejarlo. Lo que añade es que decides tú cuándo.** Con ella, el lab se convierte en la versión 1.0 del harness: un binario que te llevas puesto.
+
+## Prerrequisitos y clonado
+
+Los comandos son para una terminal Linux. En Windows, usa WSL2 ([guía de instalación de Microsoft](https://learn.microsoft.com/es-es/windows/wsl/install)). Necesitas lo de las guías anteriores: Node.js 22 o superior, [ripgrep](https://github.com/BurntSushi/ripgrep#installation), [bubblewrap](https://github.com/containers/bubblewrap), [jq](https://jqlang.org/download/), el binario de `github-mcp-server` y el token de GitHub de la [parte 6](/blog/saber-garantizar-alcanzar), y Ollama. Esta parte usa `qwen3:8b`.
+
+```bash
+ollama pull qwen3:8b
+git clone --branch parte-9 https://github.com/pmeleroa/lab-harness-local.git
+cd lab-harness-local
+npm install
+npm test
+```
+
+El repositorio es [pmeleroa/lab-harness-local](https://github.com/pmeleroa/lab-harness-local/tree/parte-9), y todos los enlaces y extractos de esta guía apuntan al tag `parte-9`, que es el mismo commit que la release `v1.0.0`. Si prefieres el binario y no el código, está en «Llévatelo puesto». Las ejecuciones que verás usaron Ollama 0.40.19 con la ventana en **16.384** (`OLLAMA_CONTEXT_LENGTH=16384 ollama serve`), en un contenedor Linux con bubblewrap.
+
+## Pulsa `/`
+
+Sin pregunta y con una terminal, `harness` (o `npm run dev` desde el clon) abre la interfaz. Arriba va lo terminado: la respuesta, cada llamada con su resultado, las preguntas ya contestadas. Abajo, lo que está en marcha, el input y una línea de estado con el modelo, el modo, el contexto y la sesión. Escribes `/` y sale el menú:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-menu.webp" width="1600" height="776" loading="lazy" decoding="async" style={pantalla} alt="El menú de / en la interfaz: el input «❯ /» y debajo los comandos con su descripción: /mode, /model, /models, /context, /skills, /agents, /tasks, /mcp, /stop, /sessions, /resume, /fork, /compact, /clear, /exit y la skill /convencion-commits. Las descripciones largas se cortan con «…». En la línea de estado: modelo qwen2.5:7b, modo default, contexto 3.2k de 16k, un 20 %." />
+  <figcaption style={pie}>El menú de <code>/</code> con sus colores: 20 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la sesión publicada.</figcaption>
+</figure>
+
+Las pantallas de la interfaz de esta guía son imágenes: un emulador de terminal reprodujo la salida en bruto de una sesión real y cada una enseña las filas de su momento, con los colores que tenía; lo que pone va en su texto alternativo. Cada imagen es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
+
+<figure style={{margin: "2rem 0"}}>
+  <div role="img" aria-label="El menú de barra como índice de la serie. /context, /compact y /clear abren la gestión de la ventana de la parte 3. /mode y las preguntas de permiso, los permisos y el sandbox de las partes 4 y 5, y el modo plan de la parte 7. /tasks y /stop, lo que corre en segundo plano, de las partes 5 y 7. /skills, /mcp y cada skill como comando, la extensibilidad de la parte 6. /agents, los subagentes de la parte 7. /sessions, /resume y /fork, las sesiones de la parte 8. /models y /model, la mecánica de cambiar de modelo, de esta parte. La parte 2 no tiene comando: es el flujo de eventos que la interfaz dibuja." style={{maxWidth: "40rem", marginInline: "auto", fontSize: "0.85rem", color: "var(--color-text)"}}>
+    <div aria-hidden="true" style={{display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 1.4fr) auto", gap: "0.3rem", alignItems: "center"}}>
+      <div style={{fontWeight: 600}}>Comando</div>
+      <div style={{fontWeight: 600}}>Lo que enseña o maneja</div>
+      <div style={{fontWeight: 600, textAlign: "center"}}>Parte</div>
+      <div style={cmd}><code>/context</code> <code>/compact</code> <code>/clear</code></div>
+      <div style={cel}>qué ocupa la ventana; compactar; empezar de cero</div>
+      <div style={{textAlign: "center"}}>3</div>
+      <div style={cmd}><code>/mode</code> y las preguntas</div>
+      <div style={cel}>quién decide cada llamada; el modo <code>plan</code></div>
+      <div style={{textAlign: "center"}}>4, 5 y 7</div>
+      <div style={cmd}><code>/tasks</code> <code>/stop</code></div>
+      <div style={cel}>lo que corre en segundo plano</div>
+      <div style={{textAlign: "center"}}>5 y 7</div>
+      <div style={cmd}><code>/skills</code> <code>/mcp</code> <code>/&lt;skill&gt;</code></div>
+      <div style={cel}>lo que amplía al harness, y con qué sandbox</div>
+      <div style={{textAlign: "center"}}>6</div>
+      <div style={cmd}><code>/agents</code></div>
+      <div style={cel}>los subagentes y lo que gastaron</div>
+      <div style={{textAlign: "center"}}>7</div>
+      <div style={cmd}><code>/sessions</code> <code>/resume</code> <code>/fork</code></div>
+      <div style={cel}>las sesiones: retomar y bifurcar</div>
+      <div style={{textAlign: "center"}}>8</div>
+      <div style={cmd}><code>/models</code> <code>/model</code></div>
+      <div style={cel}>la mecánica de cambiar de modelo</div>
+      <div style={{textAlign: "center"}}>9</div>
+      <div style={cel}>sin comando</div>
+      <div style={cel}>el flujo de eventos que la interfaz dibuja</div>
+      <div style={{textAlign: "center"}}>2</div>
+    </div>
+  </div>
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>Cada fila apunta a su guía: la <a href="/blog/harness-propio-desde-cero-el-bucle">2</a>, la <a href="/blog/compactar-es-lo-facil">3</a>, la <a href="/blog/dejar-que-el-agente-escriba">4</a>, la <a href="/blog/el-sandbox-es-la-defensa-real">5</a>, la <a href="/blog/saber-garantizar-alcanzar">6</a>, la <a href="/blog/delegar-no-es-paralelizar">7</a> y la <a href="/blog/guardar-no-es-restaurar">8</a>. Solo <code>/model</code> y <code>/models</code> son de esta parte.</figcaption>
+</figure>
+
+`/model` y `/models` son la mecánica de cambiar de modelo, no la elección: cuál poner es tema de otro post. `/model` cambia desde el siguiente mensaje, deja un registro `meta` nuevo en el transcript y guarda el modelo como defecto en `~/.harness/settings.json`, una capa de settings de usuario que entra en esta parte. Esa capa puede abrir el sandbox o activar `bypass`, así que el agente no la puede tocar: la protección de las sesiones de la parte 8 cubre ahora todo `~/.harness`.
+
+## Cómo está hecha
+
+Desde la parte 2, el bucle no escribe nada en la terminal: emite eventos a un bus (un texto que llega, una llamada que empieza, una pregunta de permiso, un turno que acaba), y la salida que has visto en cada guía es un lector de ese bus. La interfaz es otro lector:
+
+<figure style={{margin: "2rem 0"}}>
+  <div role="img" aria-label="Diagrama del bus de eventos. El bucle de la parte 2 emite eventos al bus. Tres lectores lo consumen: la interfaz de terminal, la salida de texto de las partes 2 a 8 y stream-json, una línea JSON por evento. Cuando el motor de permisos pregunta, contesta el aprobador que ponga la interfaz: el de la TUI, el de la terminal o nadie, sin terminal." style={{maxWidth: "36rem", marginInline: "auto", fontSize: "0.85rem", color: "var(--color-text)"}}>
+    <div aria-hidden="true" style={{display: "grid", gap: "0.5rem"}}>
+      <div style={caja}>El bucle (parte 2): modelo → herramientas → modelo</div>
+      <div style={{textAlign: "center"}}>↓ eventos</div>
+      <div style={fuerte}>El bus de eventos</div>
+      <div style={{textAlign: "center"}}>↓ ↓ ↓</div>
+      <div style={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.4rem"}}>
+        <div style={caja}>La interfaz (TUI)</div>
+        <div style={caja}>Texto, partes 2 a 8</div>
+        <div style={caja}><code>stream-json</code></div>
+      </div>
+      <div style={{...caja, marginTop: "0.6rem"}}>El motor pregunta → contesta el aprobador de la interfaz: la TUI, la terminal o nadie</div>
+    </div>
+  </div>
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>El bucle no sabe qué interfaz tiene delante. Cambia quién lee los eventos y quién contesta las preguntas.</figcaption>
+</figure>
+
+Montarla son tres líneas en la CLI ([`src/cli.ts`](https://github.com/pmeleroa/lab-harness-local/blob/parte-9/src/cli.ts)). La interfaz se suscribe al bus como cualquier otro lector, y pone su propio aprobador:
+
+```ts
+const model = new TuiModel({ theme: err, footer });
+h.bus.on(model.onEvent);
+setApprover(model.requestApproval);
+```
+
+El aprobador es la pieza de la [parte 4](/blog/dejar-que-el-agente-escriba): cuando el motor decide `ask`, alguien tiene que contestar. El harness se crea antes que la interfaz, así que recibe un aprobador que delega en el que se monte después:
+
+```ts
+// El approver real depende de la interfaz, que se monta cuando ya existe el harness.
+let approve: Approver = denyAllApprover;
+const approver: Approver = (req) => approve(req);
+```
+
+Con la TUI, la pregunta sale en la propia interfaz. Con terminal y sin TUI, se pregunta por la salida de error, como en las partes 4 a 8. Sin terminal no contesta nadie, y eso tiene su propia sección más abajo.
+
+El modelo de esta parte también enseña algo que antes no se veía. `qwen3:8b` razona antes de contestar, y Ollama manda ese razonamiento en un campo aparte que el adaptador ignoraba: el lector veía pausas sin saber por qué. Ahora el adaptador lo lee, la interfaz lo enseña atenuado mientras llega y el transcript lo guarda en un registro propio ([`src/core/loop.ts`](https://github.com/pmeleroa/lab-harness-local/blob/parte-9/src/core/loop.ts)):
+
+```ts
+// El razonamiento se enseña mientras llega y se guarda al acabar el turno, en un registro que retomar no lee.
+let reasoning = "";
+for await (const ev of this.deps.provider.stream(req, signal)) {
+  if (ev.t === "text_delta") this.emit({ t: "text_delta", text: ev.text });
+  else if (ev.t === "thinking_delta") {
+    reasoning += ev.text;
+    this.emit({ t: "thinking_delta", text: ev.text });
+  } else if (ev.t === "message_end") {
+    if (reasoning) this.deps.session.append({ type: "reasoning", ts: now(), turn, text: reasoning });
+```
+
+Es la tesis de la parte 8 aplicada a un dato nuevo: **todo se guarda, no todo se restaura**. Retomar no carga el registro `reasoning`, y nunca vuelve al modelo.
+
+## El recorrido
+
+La tarea es la [issue 8](https://github.com/pmeleroa/lab-harness-local/issues/8) de la tienda de la demo: sumar gastos de envío al total, 4,95 € por debajo de 50 € y gratis desde ahí, después del descuento y del IVA. Una sola sesión en la interfaz, sobre una copia de la tienda con su propio git:
+
+```bash
+cp -r examples/demo ~/tienda-demo
+(cd ~/tienda-demo && npm install && git init -q && git add -A && git commit -qm "chore: estado inicial")
+export GITHUB_PERSONAL_ACCESS_TOKEN=<tu token>
+npm run dev -- --workspace ~/tienda-demo --context-window 16384
+```
+
+`npm install` va antes y fuera del harness: dentro, los comandos corren en el sandbox, sin red. Los prompts exactos están en la sección «El recorrido» del [README](https://github.com/pmeleroa/lab-harness-local/tree/parte-9#el-recorrido). Antes de la sesión publicada hubo tres pilotos para ajustarlos y dos intentos. El primero salió entero, pero destapó un fallo de la interfaz, que no pintaba la llamada que bloquea un hook. Se arregló y se repitió. El segundo lo cortó un reinicio de la máquina. La que ves es una sola ejecución, sin repetir para elegir, y lo que salió mal sale tal cual.
+
+**El modelo.** Arranca con el de la serie, `qwen2.5:7b`. `/models` lista el catálogo del endpoint y `/model qwen3:8b` cambia:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-modelo.webp" width="1600" height="435" loading="lazy" decoding="async" style={pantalla} alt="«❯ /models» lista dos modelos: qwen2.5:7b, en uso, y qwen3:8b, los dos de library. Después, «❯ /model qwen3:8b» y «✓ modelo: qwen3:8b · defecto en /home/lector/.harness/settings.json»." />
+  <figcaption style={pie}><code>/models</code> y <code>/model</code>: 9 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+**La issue, por MCP.** `/mcp` enseña el servidor de GitHub de la parte 6, conectado por stdio y dentro de bwrap. Al pedir la issue, la pregunta de permiso sale en la interfaz, con la llamada, el motivo del motor y la regla que crearía un «siempre»:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-mcp-permiso.webp" width="1600" height="528" loading="lazy" decoding="async" style={pantalla} alt="Tras el mensaje «Lee la issue 8 de pmeleroa/lab-harness-local con la herramienta de GitHub y resume qué pide.», un recuadro amarillo: «? mcp__github__issue_read», su llamada con method get, owner pmeleroa, repo lab-harness-local e issue_number 8, el motivo «requires approval» y cuatro opciones: «Sí, esta vez [y]», «Siempre: mcp__github__issue_read [a]», «No [n]» y «No, y explicar por qué… [e]»." />
+  <figcaption style={pie}>La pregunta de permiso del MCP, con sus colores: 12 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+**El plan.** Con `/mode plan`, el modelo solo puede leer: lee `src/pricing.ts` y propone un plan en cinco pasos. Después, `/mode default`, y a cambiar.
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-permiso.webp" width="1600" height="900" loading="lazy" decoding="async" style={{display: "block", width: "100%", height: "auto", borderRadius: "10px"}} alt="La interfaz del harness en la sesión publicada. Arriba, el pie del turno del plan: end_turn, qwen3:8b, 2 turnos, 1 tool, 52.1s y el contexto en 5.6k de 16k, un 34 %. Debajo, /mode default y el mensaje «Haz el primer cambio: en src/pricing.ts, las constantes y la función shipping. Léelo antes con Read y usa Edit.». El modelo razona unos 1769 tokens, hace un Read de src/cart.ts, razona otros 2076 y, en un recuadro amarillo, pide permiso: Edit src/pricing.ts, write /home/lector/tienda-demo/src/pricing.ts, con las opciones «Sí, esta vez», «No» y «No, y explicar por qué…»." />
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>El primer cambio de la sesión publicada, con sus colores: tras <code>/mode default</code>, el modelo lee, razona y pide permiso para editar <code>src/pricing.ts</code>. Son 24 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
+</figure>
+
+**Un cambio por mensaje.** El primer piloto lo pidió todo de una vez, y tres de sus diecisiete prompts acabaron cortados por `max_tokens`. La reserva para la respuesta es `min(4096, 25 % de la ventana)` desde la [parte 3](/blog/compactar-es-lo-facil), con el razonamiento dentro, y planificar o editar tres ficheros a la vez llevó a `qwen3:8b` a razonar entre 3.200 y 4.150 tokens. Con un cambio por mensaje no hubo ningún corte. Aun así, el modelo se atascó: el `Edit` de `src/cart.ts` falló tres veces seguidas con un `old_string` que saltaba del import a `total()`. La interfaz deja decir que no y por qué, que es el «no con motivo» de la parte 4:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-motivo.webp" width="1600" height="466" loading="lazy" decoding="async" style={pantalla} alt="Un Edit de /home/lector/tienda-demo/src/cart.ts falla con «old_string not found», y debajo un recuadro amarillo pregunta por otro Edit del mismo fichero. En rojo, el motivo del «no»: «Falla porque old_string no es un trozo seguido del fichero. Haz dos Edit de una línea: primero la del import y después la del return de total().»." />
+  <figcaption style={pie}>El «no» con motivo, con sus colores: 10 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+Con dos `Edit` de una línea, `total()` quedó bien. Después vinieron los tests de `shipping` y un `test/cart.test.ts` con dos tests de `total()`, pedidos explícitamente porque en un piloto el modelo solo escribió los de `shipping` y dio por buena una `total()` rota.
+
+**Los tests, en segundo plano.** `npm test` con `run_in_background`, contestando «siempre» (`Bash(npm test *)`). El run acaba antes que los tests. Cuando terminan, su aviso lanza un turno sin que nadie escriba, y el modelo encuentra un fallo que nadie había visto: el primer `Edit` de `src/pricing.ts` había dejado las constantes dentro de `addVat`:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-aviso.webp" width="1600" height="311" loading="lazy" decoding="async" style={pantalla} alt="«● shell·55aaf0d8 falló (exit 1)» al ejecutar los tests, y la respuesta del modelo: las declaraciones export (SHIPPING_FEE, FREE_SHIPPING_THRESHOLD y shipping) están dentro de la función addVat, y deben estar en el nivel superior del módulo." />
+  <figcaption style={pie}>El aviso que lanza un turno sin que nadie escriba, con sus colores: 5 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+`/tasks` enseña esa tarea como `falló exit 1`. Para arreglarlo, el modelo volvió a mandar el fichero entero escrito de memoria, dos veces, y hicieron falta dos «no» con motivo hasta que lo reescribió con `Write`. El siguiente `npm test` falló otra vez, el aviso lanzó otro turno y, justo antes, el contexto se compactó:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-compactar.webp" width="1600" height="342" loading="lazy" decoding="async" style={pantalla} alt="«● shell·c70d40bf falló (exit 1)», «⟲ contexto compactado · 11k → 4.3k tokens» y la respuesta del modelo, ya en inglés, que atribuye el fallo a la importación de shipping en src/cart.ts y a un NaN en los cálculos." />
+  <figcaption style={pie}>Tras compactar, con sus colores: 6 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+Lo de la parte 3, en vivo: tras compactar, el modelo contesta en inglés y con un diagnóstico equivocado. El `NaN` venía de los tests de `total()`, que no ponían `quantity` a los artículos. Se lo dije, lo arregló y los siete tests pasaron.
+
+**El contexto.** `/context` desglosa qué ocupa la ventana, ya compactada. Cada cuadro de la cuadrícula es un 1 % de la ventana, y debajo va el desglose:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-context.webp" width="1600" height="1644" loading="lazy" decoding="async" style={{display: "block", width: "100%", height: "auto", borderRadius: "10px"}} alt="La salida entera de /context en la sesión publicada. Una cuadrícula de 10 por 10, un cuadro por cada 1 % de la ventana, coloreada por categoría, y su leyenda: contexto de qwen3:8b, 6.6k de 16k tokens, un 40 %, con 16 mensajes medidos en el último turno; system prompt 173 (1.1 %), definiciones de tools 3.6k (22.2 %), skills 113 (0.7 %), conversación 2.2k (13.2 %), resultados de tools 512 (3.1 %), libre 5.7k (34.7 %) y reserva para la respuesta 4.1k (25.0 %). Debajo, el desglose: el catálogo de skills, 1 skill y 113; las definiciones de tools, de Agent con 658 a KillShell con 89, con MCP github (1 tool) en 427; la conversación, con 1.4k de prompts del usuario, 582 de respuestas y 141 de llamadas a tools; los resultados por tool, Edit 207, Bash 165 y Read 140; y lo que más ocupa: el aviso de una tarea en segundo plano (699, 4.3 %), el resumen de la compactación (664, 4.1 %), dos respuestas (207 y 184) y el resultado de npm test (165)." />
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>La salida entera de <code>/context</code>, con sus colores. Son 48 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
+</figure>
+
+**El commit.** El modelo propuso un mensaje en inglés y sin el `(#8)` de la convención. El hook de la parte 6 lo habría dejado pasar, porque solo comprueba la forma. Lo rechacé con motivo, cargó la skill y salió bien:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-commit.webp" width="1600" height="528" loading="lazy" decoding="async" style={pantalla} alt="El modelo propone git commit -m &quot;fix(shipping): implement shipping cost logic per GitHub issue 8&quot; y se rechaza: «No sigue la convención del proyecto: carga la skill convencion-commits y usa su formato, con (#8) al final.». Carga la skill («✓ instrucciones cargadas · 206 tokens»), propone el mensaje con «(#8)», se acepta y el commit sale bien: «[master 13bcf6b] fix(shipping): implement shipping cost logic per github issue 8 (#8)»." />
+  <figcaption style={pie}>El commit rechazado y aceptado, con sus colores: 12 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+**Salir y volver.** Otra invocación, ya con `qwen3:8b` por defecto. `/sessions` lista la sesión, `/resume` la carga con el resumen de dónde se quedó, y `/fork 1` sigue en una copia sin la última pregunta:
+
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-fork.webp" width="1600" height="435" loading="lazy" decoding="async" style={pantalla} alt="«❯ /fork 1» crea la sesión e0443eeb, fork de c59cef40, con 14 prompts. «❯ /sessions» lista dos, las dos con qwen3:8b: e0443eeb, la actual, con 14 prompts, y c59cef40 con 15." />
+  <figcaption style={pie}><code>/fork 1</code> y <code>/sessions</code>, con sus colores: 9 de las 60 filas de esa pantalla.</figcaption>
+</figure>
+
+**El transcript.** Con las consultas `jq` de la parte 8 y una nueva, los tres `meta` (el arranque, el `/model` y el `/resume`) y lo que razonó el modelo en cada turno:
+
+```text
+$ jq -c 'select(.type == "meta") | {ts, model, contextWindow}' "$S"
+{"ts":"2026-12-01T08:10:16.559Z","model":"qwen2.5:7b","contextWindow":16384}
+{"ts":"2026-12-01T08:10:28.680Z","model":"qwen3:8b","contextWindow":16384}
+{"ts":"2026-12-01T08:35:58.949Z","model":"qwen3:8b","contextWindow":16384}
+(salida: 0)
+```
+
+La consulta de los `approval` lista 22 decisiones que no son de la política: 20 respuestas mías, con el «siempre» de `npm test` y cuatro «no» con su motivo, y 2 ejecuciones que decidió la regla de sesión de ese «siempre». El registro `reasoning` tiene 48 entradas, una por turno.
+
+En números, todos de esta única sesión: 15 prompts escritos y 2 turnos lanzados por avisos, 48 turnos, 31 llamadas a herramientas, una compactación y unos 26 minutos. El turno que más escribió sacó 2.949 tokens, por debajo de la reserva de 4.096.
+
+## Lo que sí añade: decidir cuándo
+
+El contraargumento está a la vista en el recorrido. La interfaz trae cosas que la línea de comandos no tenía: un turno que se lanza solo cuando acaba una tarea en segundo plano, interrumpir sin salir del proceso, `/fork n` y cambiar de modelo a mitad de sesión. ¿No son capacidades nuevas?
+
+Cada una maneja un mecanismo que ya existía:
+
+- **El turno automático** es el aviso de las partes 5 y 7: el bucle ya entregaba los avisos antes de la siguiente llamada al modelo, y sin interfaz se espera a ellos y se hace otro run.
+- **Interrumpir sin salir** es la señal de cancelación del bucle de la parte 2: con la interfaz, el proceso sigue abierto.
+- **`/fork n`** es el `forkSession` de la parte 8, cortando antes de los últimos `n` prompts.
+- **`/compact`** es la compactación de la parte 3, cuando la pides.
+- **Cambiar de modelo** es el contrato de inferencia de la parte 2 con otro `model`, y deja su `meta`.
+- **«No, y explicar por qué»** es el motivo que vuelve al modelo desde la parte 4.
+
+Lo nuevo es el cuándo. El turno automático solo sale si el agente está parado y no estás escribiendo; si escribes, el aviso espera y va con tu mensaje ([`src/tui/run.tsx`](https://github.com/pmeleroa/lab-harness-local/blob/parte-9/src/tui/run.tsx)):
+
+```ts
+/** Un turno con los avisos pendientes, si el agente está parado y no estás escribiendo. */
+const autoTurn = () => {
+  if (closed || !o.tasks?.wakeups || model.getSnapshot().busy || model.drafting) return;
+  void work(o.tasks.drain());
+};
+```
+
+En el recorrido, las cosas que lo enderezaron las decidí yo, en el momento: cuándo decir que no al `Edit` que no avanzaba, cuándo señalar el `quantity` tras un diagnóstico equivocado, cuándo rechazar un mensaje de commit que el hook iba a aceptar. Sin interfaz, todo eso habría que decidirlo antes de lanzar el proceso, o después de que acabe.
+
+## Llévatelo puesto
+
+El lab es ahora la versión 1.0 del harness. La [release v1.0.0](https://github.com/pmeleroa/lab-harness-local/releases/tag/v1.0.0) trae un binario `harness` por plataforma, compilado con bun, que no necesita Node, y un `SHA256SUMS.txt`. En Linux, también en WSL2:
+
+```bash
+VERSION=v1.0.0
+ARCH=$(uname -m); case "$ARCH" in x86_64) ARCH=x64 ;; aarch64) ARCH=arm64 ;; esac
+cd "$(mktemp -d)"
+curl -fsSLO "https://github.com/pmeleroa/lab-harness-local/releases/download/${VERSION}/harness-${VERSION}-linux-${ARCH}"
+curl -fsSLO "https://github.com/pmeleroa/lab-harness-local/releases/download/${VERSION}/SHA256SUMS.txt"
+sha256sum -c --ignore-missing SHA256SUMS.txt
+mkdir -p ~/.local/bin
+install -m 755 "harness-${VERSION}-linux-${ARCH}" ~/.local/bin/harness
+harness --version
+```
+
+`sha256sum -c` tiene que decir `OK`. Si ya tienes otro `harness` en el `PATH`, como la CLI de la plataforma Harness, que también se instala en `~/.local/bin`, instala este con otro nombre, por ejemplo `~/.local/bin/harness-lab`.
+
+El binario de `linux-arm64` se probó en un contenedor Linux sin Node: el checksum, `--version` y una tarea sin interfaz dentro de bwrap. El de `linux-x64` lo prueba el workflow que publica la release. Al probarlo salió un detalle de la tienda: su hook se lanza con `node`, así que sin Node falla y el harness lo ignora con un aviso.
+
+### Sin interfaz
+
+Con una pregunta, `harness` hace una tarea y sale, como en las partes 2 a 8. La pregunta va como argumento, con `-p` o, desde un script, por stdin. Con `--output-format stream-json`, cada evento del bus sale como una línea JSON: el tercer lector del diagrama. Sale con 0 si el run acaba en `end_turn` y con 1 si no.
+
+Al montarlo apareció un agujero. Sin terminal, el lab deniega todo lo que preguntaría desde la parte 4, pero lo apuntaba en el registro de la parte 8 como `origin: "user"` con `answer: "no"`, y al modelo le decía que el usuario lo había denegado y que le preguntara cómo seguir. Nadie contestó. Ahora la decisión tiene su propio origen, `unattended`, sin `answer`, y el modelo recibe otro mensaje:
+
+```ts
+export const denyAllApprover: Approver = async () => ({ kind: "unattended" });
+
+/** Lo que recibe el modelo cuando nadie puede contestar a una pregunta de permiso. */
+export const UNATTENDED_DENIAL =
+  "Permission denied: this action needs approval and no one is available to approve it (the harness is running without a terminal). " +
+  "Do not retry it with another tool. Finish what you can without it, and in your final answer say what needed permission.";
+```
+
+En la tienda, con el binario y sin terminal: los tests pasan por una regla `--allow`, y escribir `NOTAS.md` pregunta y nadie contesta.
+
+```text
+$ echo "Ejecuta npm test con Bash y dime cuántos tests pasan. Después anota ese número en NOTAS.md." | harness -m qwen3:8b --context-window 16384 --allow "Bash(npm test)" --output-format stream-json 2>/dev/null | jq -r 'select(.t == "tool_start" or .t == "permission_decision" or .t == "run_end") | [.t, .call.name // .reason, .decision // "", .source // ""] | @tsv'
+permission_decision	Bash	allow	policy
+tool_start	Bash		
+permission_decision	Write	deny	unattended
+run_end	end_turn		
+(salida: 0)
+```
+
+En el transcript, el `Bash` lo decidió la regla del flag y el `Write` quedó como `unattended`: ningún `approval` es del usuario. El modelo, eso sí, ejecutó `npm test | grep 'PASS' | wc -l`, que la regla deja pasar porque `grep` y `wc` solo leen. Vitest no escribe «PASS», así que contó 0 cuando pasaron 3, y lo dijo. Desde un script no hay nadie mirando: lo que tenga que pasar se dice antes, con `--allow`, y lo que pasó de verdad lo cuentan los eventos y el transcript, no la respuesta.
+
+### Lo que trae la 1.0 sin contarse
+
+Para que el último tag sea la 1.0, entra también lo que el harness tenía y la serie no ha contado. Funciona y tiene tests, pero no tiene post:
+
+- Otro protocolo de modelo, la Messages API de Anthropic (`--provider anthropic`), y la carga de un `.env` del workspace.
+- Servidores MCP por HTTP, con OAuth (`/mcp login`), sus resources y sus prompts como comandos (`/<servidor>:<prompt>`).
+- `ToolSearch`: si las tools MCP ocupan mucho de la ventana, el modelo solo ve sus nombres y pide los schemas que necesita.
+- `harness replay`: reproduce una sesión con lo grabado, sin modelo ni herramientas, y dice si el bucle diverge.
+- `npm run evals`: tareas con una comprobación cada una contra el modelo que configures.
+- El pipeline de releases: binarios con bun y versionado por Conventional Commits.
+
+El detalle está en las [notas de la release](https://github.com/pmeleroa/lab-harness-local/releases/tag/v1.0.0). El replay y las evals son de una serie propia sobre evaluación, el OAuth de MCP tendrá su post, y la elección del modelo, el suyo.
+
+## La lista del post 1, cerrada
+
+El [post 1](/blog/ollama-primeros-pasos-asistente-de-codigo-local) acababa con lo que le faltaba a un `curl` contra Ollama para ser un asistente de código. Esto es lo que cubrió cada parte:
+
+- **Ventana de contexto**: la [parte 3](/blog/compactar-es-lo-facil), con la detección de recortes.
+- **Historial**: la [parte 2](/blog/harness-propio-desde-cero-el-bucle) dentro de una ejecución y la [parte 8](/blog/guardar-no-es-restaurar) entre sesiones.
+- **Contexto propio**: las partes 2 y 3, con las herramientas de lectura y las instrucciones del proyecto.
+- **Salida estructurada**: la parte 2, dentro del contrato de herramientas.
+- **Herramientas**: las partes 2, [4](/blog/dejar-que-el-agente-escriba) y [5](/blog/el-sandbox-es-la-defensa-real).
+- **Herramientas estándar (MCP)**: la [parte 6](/blog/saber-garantizar-alcanzar).
+- **Bucle agéntico**: la parte 2.
+- **Seguridad**: permisos y confirmaciones en la 4, prompt injection y fugas de secretos en la 5, y el registro en la 8.
+- **Integración**: esta parte.
+
+Una se queda a medias: la autenticación de la seguridad. En la 1.0 solo está el OAuth de MCP, sin contar.
+
+## Lo esencial
+
+La serie termina aquí. Lo que no se promete: una red con lista de dominios permitidos en el sandbox, y poder fijar la reserva de respuesta, que con `qwen3:8b` obligó a pedir un cambio por mensaje. Lo esencial de esta parte:
+
+- **La interfaz es otro lector del bus**: el bucle no sabe qué tiene delante.
+- **Cada comando abre una parte**: el menú de `/` es el índice de la serie.
+- **Lo nuevo es el cuándo**: el turno automático, interrumpir, bifurcar o cambiar de modelo manejan lo que ya existía.
+- **El razonamiento se ve y se guarda**: retomar no lo carga y nunca vuelve al modelo.
+- **Sin terminal, nadie contesta**: el registro lo apunta como `unattended`, no como un «no» tuyo.
+- **Lo que pasó lo cuentan los eventos**: `stream-json` para el script, el transcript para después.
+- **La 1.0 es un binario**: `harness`, sin Node, con su checksum.
