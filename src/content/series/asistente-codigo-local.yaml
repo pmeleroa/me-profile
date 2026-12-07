@@ -1,6 +1,7 @@
 title: "Asistente de código local"
 description: "Guías prácticas para montar y entender un asistente de código que corre en tu propia máquina, con modelos locales."
 # Hoja de ruta orientativa. La posición en la lista es el número de parte.
+complete: true
 image: "/images/series/asistente-codigo-local.webp"
 parts:
   - title: "Ollama: primeros pasos hacia un asistente de código local"

@@ -1,6 +1,6 @@
 ---
 import BlogCard from './BlogCard.astro';
-import { seriesIdOf } from '../utils/series';
+import { seriesIdOf, isLastPartPost } from '../utils/series';
 import { readingTime } from '../utils/readingTime';
 
 interface Post {
@@ -22,6 +22,7 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+const lastFlags = await Promise.all(posts.map((p) => isLastPartPost(p)));
 ---
 
 <section class="blog-preview" id="blog-preview">
@@ -53,6 +54,7 @@ const { posts } = Astro.props;
             image={post.data.image}
             readingTimeMinutes={readingTime(post.body)}
             seriesId={seriesIdOf(post)}
+            isLastPart={lastFlags[i]}
           />
         </div>
       ))}

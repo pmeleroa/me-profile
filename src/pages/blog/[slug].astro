@@ -5,12 +5,13 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
+import LastPartLabel from '../../components/LastPartLabel.astro';
 import ShareButton from '../../components/ShareButton.astro';
 import { sections } from '../../data/sections';
 import { readingTime } from '../../utils/readingTime';
 import { author } from '../../data/author';
 import { categoryColors } from '../../data/blogCategories';
-import { validateSeriesIntegrity, seriesIdOf, getPublishedSeriesParts } from '../../utils/series';
+import { validateSeriesIntegrity, seriesIdOf, getPublishedSeriesParts, isLastSeriesPart, isLastPartPost } from '../../utils/series';
 
 export async function getStaticPaths() {
   if (!sections.blog) return [];
@@ -42,6 +43,8 @@ const related = allPosts
   })
   .slice(0, 3)
   .map(({ post: p }) => p);
+
+const relatedLast = await Promise.all(related.map((p) => isLastPartPost(p)));
 
 const categoryColor = categoryColors[post.data.category];
 
@@ -75,6 +78,7 @@ if (post.data.series) {
 }
 
 const seriesParts = currentSeriesId ? getPublishedSeriesParts(allPosts, currentSeriesId) : [];
+const isLastPart = isLastSeriesPart(seriesData, post.data.series?.part);
 const showSeriesNav = !!seriesData && seriesParts.length >= 2;
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://pablomeleroalonso.me';
@@ -162,6 +166,7 @@ const breadcrumbJsonLd = {
             </span>
             <span aria-hidden="true">·</span>
             <span class="article-series-part">Parte {post.data.series.part}</span>
+            {isLastPart && <LastPartLabel />}
           </p>
         )}
         <h1 class="article-title reveal reveal-delay-2">{post.data.title}</h1>
@@ -195,7 +200,7 @@ const breadcrumbJsonLd = {
 
     <!-- Series navigation -->
     {showSeriesNav && (
-      <SeriesNav seriesId={currentSeriesId!} seriesTitle={seriesData.data.title} parts={seriesParts} currentId={post.id} />
+      <SeriesNav seriesId={currentSeriesId!} seriesTitle={seriesData.data.title} parts={seriesParts} currentId={post.id} isLast={isLastPart} />
     )}
 
     <!-- Author bio -->
@@ -224,7 +229,7 @@ const breadcrumbJsonLd = {
         <div class="container">
           <h2 class="related-title reveal">Artículos relacionados</h2>
           <div class="related-grid">
-            {related.map((p) => (
+            {related.map((p, i) => (
               <BlogCard
                 title={p.data.title}
                 description={p.data.description}
@@ -235,6 +240,7 @@ const breadcrumbJsonLd = {
                 image={p.data.image}
                 readingTimeMinutes={readingTime(p.body)}
                 seriesId={seriesIdOf(p)}
+                isLastPart={relatedLast[i]}
               />
             ))}
           </div>

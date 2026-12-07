@@ -1,0 +1,23 @@
+---
+// Etiqueta de la última parte de una serie cerrada. Relleno sólido de acento
+// con texto oscuro (contraste >= 4.5:1) para destacar frente al badge «Serie».
+---
+
+<span class="last-part-label">Última parte</span>
+
+<style>
+  .last-part-label {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 0.3rem 0.6rem;
+    color: var(--color-bg);
+    background: var(--color-accent);
+    border-radius: var(--r-sm);
+    white-space: nowrap;
+  }
+</style>

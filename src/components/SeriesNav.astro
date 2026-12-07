@@ -1,4 +1,6 @@
 ---
+import LastPartLabel from './LastPartLabel.astro';
+
 interface Part {
   id: string;
   data: { title: string; series?: { part: number } };
@@ -9,9 +11,10 @@ interface Props {
   seriesTitle: string;
   parts: Part[]; // published parts, ascending by part number
   currentId: string;
+  isLast?: boolean; // last part of a closed series
 }
 
-const { seriesId, seriesTitle, parts, currentId } = Astro.props;
+const { seriesId, seriesTitle, parts, currentId, isLast = false } = Astro.props;
 const currentIndex = parts.findIndex((p) => p.id === currentId);
 const prev = currentIndex > 0 ? parts[currentIndex - 1] : undefined;
 const next = currentIndex >= 0 ? parts[currentIndex + 1] : undefined;
@@ -50,6 +53,9 @@ const next = currentIndex >= 0 ? parts[currentIndex + 1] : undefined;
               <span class="series-nav-step-dir"><span aria-hidden="true">←</span> Parte anterior</span>
               <span class="series-nav-step-title">{prev.data.title}</span>
             </a>
+          )}
+          {isLast && (
+            <p class="series-nav-end"><LastPartLabel /></p>
           )}
           {next && (
             <a class="series-nav-step series-nav-step-next" href={`/blog/${next.id}`}>
@@ -152,6 +158,13 @@ const next = currentIndex >= 0 ? parts[currentIndex + 1] : undefined;
   .series-nav-step-next {
     text-align: right;
     align-items: flex-end;
+  }
+
+  .series-nav-end {
+    flex: 1 1 14rem;
+    margin: 0;
+    text-align: right;
+    align-self: center;
   }
 
   .series-nav-step-dir {
