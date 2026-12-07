@@ -1,7 +1,7 @@
 ---
 title: "Nada nuevo, todo a la vista: la interfaz del harness y su versión 1.0"
 description: "Novena y última guía de la serie Asistente de código local: una interfaz de terminal que enseña lo que el harness ya tenía y te deja manejarlo, un modo sin interfaz para scripts y el lab convertido en un binario 1.0."
-publishDate: 2026-12-01
+publishDate: 2026-12-07
 category: "Guía"
 tags: ["harness", "interfaz", "integracion", "llm-local", "ollama"]
 draft: false
@@ -13,6 +13,8 @@ export const cmd = {padding: "0.35rem 0.6rem", border: "2px solid var(--color-ac
 export const cel = {padding: "0.35rem 0.6rem", border: "1px solid var(--color-border-2)", borderRadius: "6px", overflowWrap: "anywhere"};
 export const caja = {padding: "0.5rem 0.7rem", border: "1px solid var(--color-border-2)", borderRadius: "6px", textAlign: "center", overflowWrap: "anywhere"};
 export const fuerte = {padding: "0.5rem 0.7rem", border: "2px solid var(--color-accent)", background: "var(--color-accent-glow)", borderRadius: "6px", textAlign: "center", overflowWrap: "anywhere"};
+export const pantalla = {display: "block", width: "100%", height: "auto", borderRadius: "10px"};
+export const pie = {marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"};
 
 Desde la parte 2, cada pregunta al harness es un proceso: `npm run dev -- "<pregunta>"`, una respuesta y fuera. Por el camino ha aprendido a cuidar su ventana, a escribir con permisos, a ejecutar en un sandbox, a extenderse, a delegar y a recordar. Pero todo eso pasa mientras miras una traza que no puedes tocar. Lo que corre en segundo plano vive lo que dura el run. Si quieres ver qué ocupa la ventana, compactar o cambiar de modo, sales y vuelves a lanzar. En la lista del [post 1](/blog/ollama-primeros-pasos-asistente-de-codigo-local) quedaba una carencia abierta: «vive en una terminal, no en tu flujo de trabajo».
 
@@ -36,30 +38,12 @@ El repositorio es [pmeleroa/lab-harness-local](https://github.com/pmeleroa/lab-h
 
 Sin pregunta y con una terminal, `harness` (o `npm run dev` desde el clon) abre la interfaz. Arriba va lo terminado: la respuesta, cada llamada con su resultado, las preguntas ya contestadas. Abajo, lo que está en marcha, el input y una línea de estado con el modelo, el modo, el contexto y la sesión. Escribes `/` y sale el menú:
 
-```text
-╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ❯ /                                                                                              │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-  /mode <default|acceptEdits|plan|bypass>                    muestra o cambia el modo de permisos
-  /model [id]                                                cambia de modelo (sin id, elige de la…
-  /models [filtro] [--all]                                   lista los modelos del endpoint
-  /context                                                   qué ocupa el contexto actual y cuánto
-  /skills                                                    lista las skills disponibles
-  /agents                                                    tipos de subagente y los que han corr…
-  /tasks                                                     tareas en segundo plano de esta sesión
-  /mcp [servidor] | reconnect <servidor> | login <servidor>  servidores MCP y su estado; con nombr…
-  /stop <id>                                                 para una tarea en segundo plano (el m…
-  /sessions                                                  lista las sesiones de este workspace
-  /resume <id>                                               continúa otra sesión (busca por id o …
-  /fork [n]                                                  sigue en una copia de la sesión (sin …
-  /compact [instrucciones]                                   resume la conversación para liberar c…
-  /clear                                                     vacía el contexto y empieza una conve…
-  /exit                                                      sale del harness
-  /convencion-commits [args]                                 skill · Convención de los mensajes de…
- modelo qwen2.5:7b · modo default · ctx ▕██░░░░░░░░▏ 3.2k/16k 20% · sesión c… Ctrl+C dos veces sale
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-menu.webp" width="1600" height="776" loading="lazy" decoding="async" style={pantalla} alt="El menú que sale al escribir una barra en la interfaz del harness. Arriba, el input con «❯ /». Debajo, la lista de comandos con su descripción: /mode con default, acceptEdits, plan y bypass, que muestra o cambia el modo de permisos; /model con un id opcional, que cambia de modelo; /models con filtro y --all, que lista los modelos del endpoint; /context, qué ocupa el contexto actual y cuánto; /skills, que lista las skills disponibles; /agents, los tipos de subagente y los que han corrido; /tasks, las tareas en segundo plano de esta sesión; /mcp con servidor, reconnect y login, los servidores MCP y su estado; /stop con un id, que para una tarea en segundo plano; /sessions, que lista las sesiones de este workspace; /resume con un id, que continúa otra sesión; /fork con n, que sigue en una copia de la sesión; /compact con instrucciones, que resume la conversación para liberar contexto; /clear, que vacía el contexto y empieza una conversación nueva; /exit, que sale del harness; y /convencion-commits, una skill con la convención de los mensajes de commit. Las descripciones largas se cortan con puntos suspensivos. En la última línea, el estado: modelo qwen2.5:7b, modo default, contexto 3.2k de 16k, un 20 %, la sesión y «Ctrl+C dos veces sale»." />
+  <figcaption style={pie}>El menú de <code>/</code> con sus colores: 20 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la sesión publicada.</figcaption>
+</figure>
 
-Las pantallas de esta guía son texto: un emulador de terminal las tomó de una sesión real, sin colores y sin las líneas en blanco del final. Las únicas excepciones son dos imágenes del recorrido, que conservan los colores. Cada bloque es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
+Las pantallas de la interfaz de esta guía son imágenes: un emulador de terminal reprodujo la salida en bruto de una sesión real y cada una enseña las filas de su momento, con los colores que tenía; lo que pone va en su texto alternativo. Cada imagen es un fragmento de una pantalla completa de [`examples/salidas/`](https://github.com/pmeleroa/lab-harness-local/tree/parte-9/examples/salidas). Mira ese menú con calma, porque es el índice de la serie. Cada comando abre una ventana a algo que el harness ya hacía:
 
 <figure style={{margin: "2rem 0"}}>
   <div role="img" aria-label="El menú de barra como índice de la serie. /context, /compact y /clear abren la gestión de la ventana de la parte 3. /mode y las preguntas de permiso, los permisos y el sandbox de las partes 4 y 5, y el modo plan de la parte 7. /tasks y /stop, lo que corre en segundo plano, de las partes 5 y 7. /skills, /mcp y cada skill como comando, la extensibilidad de la parte 6. /agents, los subagentes de la parte 7. /sessions, /resume y /fork, las sesiones de la parte 8. /models y /model, la mecánica de cambiar de modelo, de esta parte. La parte 2 no tiene comando: es el flujo de eventos que la interfaz dibuja." style={{maxWidth: "40rem", marginInline: "auto", fontSize: "0.85rem", color: "var(--color-text)"}}>
@@ -169,34 +153,17 @@ npm run dev -- --workspace ~/tienda-demo --context-window 16384
 
 **El modelo.** Arranca con el de la serie, `qwen2.5:7b`. `/models` lista el catálogo del endpoint y `/model qwen3:8b` cambia:
 
-```text
-❯ /models
-  MODELO      PROVEEDOR  PUBLICADO
-● qwen2.5:7b  library    2026-11-05
-  qwen3:8b    library    2026-09-15
-
-2 modelos
-
-❯ /model qwen3:8b
-✓ modelo: qwen3:8b · defecto en /home/lector/.harness/settings.json
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-modelo.webp" width="1600" height="435" loading="lazy" decoding="async" style={pantalla} alt="Dos comandos seguidos. «❯ /models» lista el catálogo del endpoint en una tabla con las columnas modelo, proveedor y publicado: qwen2.5:7b, library, 2026-11-05, marcado con un punto como el modelo en uso, y qwen3:8b, library, 2026-09-15; debajo, «2 modelos». Después, «❯ /model qwen3:8b» y la confirmación «✓ modelo: qwen3:8b · defecto en /home/lector/.harness/settings.json»." />
+  <figcaption style={pie}><code>/models</code> y <code>/model</code>: 9 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 **La issue, por MCP.** `/mcp` enseña el servidor de GitHub de la parte 6, conectado por stdio y dentro de bwrap. Al pedir la issue, la pregunta de permiso sale en la interfaz, con la llamada, el motivo del motor y la regla que crearía un «siempre»:
 
-```text
-❯ Lee la issue 8 de pmeleroa/lab-harness-local con la herramienta de GitHub y resume qué pide.
-✻ razonamiento · ~301 tokens
-
-╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ? mcp__github__issue_read                                                                        │
-│ {"method":"get","owner":"pmeleroa","repo":"lab-harness-local","issue_number":8}                  │
-│   mcp__github__issue_read (MCP server "github") requires approval                                │
-│ › Sí, esta vez [y]                                                                               │
-│   Siempre: mcp__github__issue_read [a]                                                           │
-│   No [n]                                                                                         │
-│   No, y explicar por qué… [e]                                                                    │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-mcp-permiso.webp" width="1600" height="528" loading="lazy" decoding="async" style={pantalla} alt="La pregunta de permiso de la herramienta de GitHub. Arriba, el mensaje «❯ Lee la issue 8 de pmeleroa/lab-harness-local con la herramienta de GitHub y resume qué pide.» y «✻ razonamiento · ~301 tokens». Debajo, un recuadro amarillo: «? mcp__github__issue_read», la llamada {&quot;method&quot;:&quot;get&quot;,&quot;owner&quot;:&quot;pmeleroa&quot;,&quot;repo&quot;:&quot;lab-harness-local&quot;,&quot;issue_number&quot;:8}, el motivo «mcp__github__issue_read (MCP server &quot;github&quot;) requires approval» y cuatro opciones: «Sí, esta vez [y]», marcada, «Siempre: mcp__github__issue_read [a]», «No [n]» y «No, y explicar por qué… [e]»." />
+  <figcaption style={pie}>La pregunta de permiso del MCP, con sus colores: 12 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 **El plan.** Con `/mode plan`, el modelo solo puede leer: lee `src/pricing.ts` y propone un plan en cinco pasos. Después, `/mode default`, y a cambiar.
 
@@ -207,96 +174,49 @@ npm run dev -- --workspace ~/tienda-demo --context-window 16384
 
 **Un cambio por mensaje.** El primer piloto lo pidió todo de una vez, y tres de sus diecisiete prompts acabaron cortados por `max_tokens`. La reserva para la respuesta es `min(4096, 25 % de la ventana)` desde la [parte 3](/blog/compactar-es-lo-facil), con el razonamiento dentro, y planificar o editar tres ficheros a la vez llevó a `qwen3:8b` a razonar entre 3.200 y 4.150 tokens. Con un cambio por mensaje no hubo ningún corte. Aun así, el modelo se atascó: el `Edit` de `src/cart.ts` falló tres veces seguidas con un `old_string` que saltaba del import a `total()`. La interfaz deja decir que no y por qué, que es el «no con motivo» de la parte 4:
 
-```text
-⏺ Edit(/home/lector/tienda-demo/src/cart.ts)
-  ⎿ ✗ old_string not found in /home/lector/tienda-demo/src/cart.ts.
-✻ razonamiento · ~1912 tokens
-
-╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ? Edit /home/lector/tienda-demo/src/cart.ts                                                      │
-│   write /home/lector/tienda-demo/src/cart.ts                                                     │
-│ ✗ motivo: Falla porque old_string no es un trozo seguido del fichero. Haz dos Edit de una línea: │
-│  primero la del import y después la del return de total().                                       │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-motivo.webp" width="1600" height="466" loading="lazy" decoding="async" style={pantalla} alt="El tercer Edit fallido y el «no» con motivo. Arriba, «⏺ Edit(/home/lector/tienda-demo/src/cart.ts)» con su resultado «✗ old_string not found in /home/lector/tienda-demo/src/cart.ts.» y «✻ razonamiento · ~1912 tokens». Debajo, un recuadro amarillo: «? Edit /home/lector/tienda-demo/src/cart.ts», «write /home/lector/tienda-demo/src/cart.ts» y, en rojo, «✗ motivo: Falla porque old_string no es un trozo seguido del fichero. Haz dos Edit de una línea: primero la del import y después la del return de total().»." />
+  <figcaption style={pie}>El «no» con motivo, con sus colores: 10 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 Con dos `Edit` de una línea, `total()` quedó bien. Después vinieron los tests de `shipping` y un `test/cart.test.ts` con dos tests de `total()`, pedidos explícitamente porque en un piloto el modelo solo escribió los de `shipping` y dio por buena una `total()` rota.
 
 **Los tests, en segundo plano.** `npm test` con `run_in_background`, contestando «siempre» (`Bash(npm test *)`). El run acaba antes que los tests. Cuando terminan, su aviso lanza un turno sin que nadie escriba, y el modelo encuentra un fallo que nadie había visto: el primer `Edit` de `src/pricing.ts` había dejado las constantes dentro de `addVat`:
 
-```text
-● shell·55aaf0d8 falló (exit 1) Ejecutar tests de unidad para verificar los cambios
-✻ razonamiento · ~326 tokens
-El error ocurre porque las declaraciones `export` (como `SHIPPING_FEE`, `FREE_SHIPPING_THRESHOLD` y
-`shipping`) están dentro de la función `addVat`, lo cual no es válido en TypeScript/JavaScript. Las
-exportaciones deben estar en el nivel superior del módulo, fuera de cualquier función o bloque.
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-aviso.webp" width="1600" height="311" loading="lazy" decoding="async" style={pantalla} alt="El turno que lanza el aviso de la tarea. «● shell·55aaf0d8 falló (exit 1) Ejecutar tests de unidad para verificar los cambios», «✻ razonamiento · ~326 tokens» y la respuesta del modelo: «El error ocurre porque las declaraciones `export` (como `SHIPPING_FEE`, `FREE_SHIPPING_THRESHOLD` y `shipping`) están dentro de la función `addVat`, lo cual no es válido en TypeScript/JavaScript. Las exportaciones deben estar en el nivel superior del módulo, fuera de cualquier función o bloque.»." />
+  <figcaption style={pie}>El aviso que lanza un turno sin que nadie escriba, con sus colores: 5 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 `/tasks` enseña esa tarea como `falló exit 1`. Para arreglarlo, el modelo volvió a mandar el fichero entero escrito de memoria, dos veces, y hicieron falta dos «no» con motivo hasta que lo reescribió con `Write`. El siguiente `npm test` falló otra vez, el aviso lanzó otro turno y, justo antes, el contexto se compactó:
 
-```text
-● shell·c70d40bf falló (exit 1) Ejecutar tests de unidad para verificar los cambios
-⟲ contexto compactado · 11k → 4.3k tokens
-✻ razonamiento · ~2521 tokens
-The test failures are due to the `shipping` function not being correctly imported in `src/cart.ts`.
-The import statement incorrectly references `pricing.js` instead of `pricing.ts`, leading to
-`shipping` being `undefined` and causing `NaN` in calculations.
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-compactar.webp" width="1600" height="342" loading="lazy" decoding="async" style={pantalla} alt="El turno tras la compactación. «● shell·c70d40bf falló (exit 1) Ejecutar tests de unidad para verificar los cambios», «⟲ contexto compactado · 11k → 4.3k tokens», «✻ razonamiento · ~2521 tokens» y la respuesta del modelo, en inglés: «The test failures are due to the `shipping` function not being correctly imported in `src/cart.ts`. The import statement incorrectly references `pricing.js` instead of `pricing.ts`, leading to `shipping` being `undefined` and causing `NaN` in calculations.»." />
+  <figcaption style={pie}>Tras compactar, con sus colores: 6 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 Lo de la parte 3, en vivo: tras compactar, el modelo contesta en inglés y con un diagnóstico equivocado. El `NaN` venía de los tests de `total()`, que no ponían `quantity` a los artículos. Se lo dije, lo arregló y los siete tests pasaron.
 
-**El contexto.** `/context` desglosa qué ocupa la ventana, ya compactada:
-
-```text
-❯ /context
-
-  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■    Contexto  qwen3:8b
-  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■    6.6k / 16k tokens · 40%
-  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■    16 mensajes · medido en el último turno
-  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■
-  · · · · · · · · · ·    ■ System prompt                173    1.1%
-  · · · · · · · · · ·    ■ Definiciones de tools       3.6k   22.2%
-  · · · · · · · · · ·    ■ Skills                       113    0.7%
-  · · · · · ▨ ▨ ▨ ▨ ▨    ■ Conversación                2.2k   13.2%
-  ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨    ■ Resultados de tools          512    3.1%
-  ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨ ▨    · Libre                       5.7k   34.7%
-```
+**El contexto.** `/context` desglosa qué ocupa la ventana, ya compactada. Cada cuadro de la cuadrícula es un 1 % de la ventana, y debajo va el desglose:
 
 <figure style={{margin: "2rem 0"}}>
   <img src="/images/blog/nada-nuevo-todo-a-la-vista-context.webp" width="1600" height="1644" loading="lazy" decoding="async" style={{display: "block", width: "100%", height: "auto", borderRadius: "10px"}} alt="La salida entera de /context en la sesión publicada. Una cuadrícula de 10 por 10, un cuadro por cada 1 % de la ventana, coloreada por categoría, y su leyenda: contexto de qwen3:8b, 6.6k de 16k tokens, un 40 %, con 16 mensajes medidos en el último turno; system prompt 173 (1.1 %), definiciones de tools 3.6k (22.2 %), skills 113 (0.7 %), conversación 2.2k (13.2 %), resultados de tools 512 (3.1 %), libre 5.7k (34.7 %) y reserva para la respuesta 4.1k (25.0 %). Debajo, el desglose: el catálogo de skills, 1 skill y 113; las definiciones de tools, de Agent con 658 a KillShell con 89, con MCP github (1 tool) en 427; la conversación, con 1.4k de prompts del usuario, 582 de respuestas y 141 de llamadas a tools; los resultados por tool, Edit 207, Bash 165 y Read 140; y lo que más ocupa: el aviso de una tarea en segundo plano (699, 4.3 %), el resumen de la compactación (664, 4.1 %), dos respuestas (207 y 184) y el resultado de npm test (165)." />
-  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>La salida entera de <code>/context</code>, con sus colores: cada cuadro es un 1 % de la ventana, y debajo va el desglose que el bloque de arriba recorta. Son 48 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
+  <figcaption style={{marginTop: "1rem", fontSize: "0.85rem", color: "var(--color-text)"}}>La salida entera de <code>/context</code>, con sus colores. Son 48 de las 60 filas de esa pantalla, reproducidas desde la salida en bruto de la misma ejecución.</figcaption>
 </figure>
 
 **El commit.** El modelo propuso un mensaje en inglés y sin el `(#8)` de la convención. El hook de la parte 6 lo habría dejado pasar, porque solo comprueba la forma. Lo rechacé con motivo, cargó la skill y salió bien:
 
-```text
-? Bash git commit -m "fix(shipping): implement shipping cost logic per GitHub issue 8" → no · No
-sigue la convención del proyecto: carga la skill convencion-commits y usa su formato, con (#8) al
-final.
-✻ razonamiento · ~263 tokens
-
-⚡ Skill convencion-commits
-  ⎿ ✓ instrucciones cargadas · 206 tokens
-✻ razonamiento · ~480 tokens
-? Bash git commit -m "fix(shipping): implement shipping cost logic per github issue 8 (#8)" → sí
-
-⏺ Bash(git commit -m "fix(shipping): implement shipping cost logic per github issue 8 (#8)")
-  ⎿ ✓ [master 13bcf6b] fix(shipping): implement shipping cost logic per github issue 8 (#8) · 30ms
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-commit.webp" width="1600" height="528" loading="lazy" decoding="async" style={pantalla} alt="El rechazo del mensaje de commit. «? Bash git commit -m &quot;fix(shipping): implement shipping cost logic per GitHub issue 8&quot; → no · No sigue la convención del proyecto: carga la skill convencion-commits y usa su formato, con (#8) al final.», «✻ razonamiento · ~263 tokens», «⚡ Skill convencion-commits» con «✓ instrucciones cargadas · 206 tokens», «✻ razonamiento · ~480 tokens», «? Bash git commit -m &quot;fix(shipping): implement shipping cost logic per github issue 8 (#8)&quot; → sí», «⏺ Bash(git commit -m &quot;fix(shipping): implement shipping cost logic per github issue 8 (#8)&quot;)» y su resultado «✓ [master 13bcf6b] fix(shipping): implement shipping cost logic per github issue 8 (#8) · 30ms»." />
+  <figcaption style={pie}>El commit rechazado y aceptado, con sus colores: 12 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 **Salir y volver.** Otra invocación, ya con `qwen3:8b` por defecto. `/sessions` lista la sesión, `/resume` la carga con el resumen de dónde se quedó, y `/fork 1` sigue en una copia sin la última pregunta:
 
-```text
-❯ /fork 1
-↻ sesión e0443eeb fork de c59cef40 · 14 prompts · ahora
-  tú:     Haz git add -A y git commit siguiendo la convención del proyecto, en dos llamadas a Bas…
-  agente: El commit se realizó correctamente siguiendo la convención del proyecto. 🎉 ¿Hay algo m…
-
-❯ /sessions
-  ID        ÚLTIMA  PROMPTS  MODELO    PRIMER PROMPT
-● e0443eeb  ahora        14  qwen3:8b  Lee la issue 8 de pmeleroa/lab-harness-local con la herramie…
-  c59cef40  ahora        15  qwen3:8b  Lee la issue 8 de pmeleroa/lab-harness-local con la herramie…
-```
+<figure style={{margin: "2rem 0"}}>
+  <img src="/images/blog/nada-nuevo-todo-a-la-vista-fork.webp" width="1600" height="435" loading="lazy" decoding="async" style={pantalla} alt="«❯ /fork 1» y «↻ sesión e0443eeb fork de c59cef40 · 14 prompts · ahora», con el último prompt del usuario («Haz git add -A y git commit siguiendo la convención del proyecto, en dos llamadas a Bas…») y la última respuesta del agente («El commit se realizó correctamente siguiendo la convención del proyecto. 🎉 ¿Hay algo m…»). Después, «❯ /sessions» y una tabla con las columnas ID, última, prompts, modelo y primer prompt: e0443eeb, marcada como la actual, ahora, 14 prompts, qwen3:8b, y c59cef40, ahora, 15 prompts, qwen3:8b, las dos con «Lee la issue 8 de pmeleroa/lab-harness-local con la herramie…»." />
+  <figcaption style={pie}><code>/fork 1</code> y <code>/sessions</code>, con sus colores: 9 de las 60 filas de esa pantalla.</figcaption>
+</figure>
 
 **El transcript.** Con las consultas `jq` de la parte 8 y una nueva, los tres `meta` (el arranque, el `/model` y el `/resume`) y lo que razonó el modelo en cada turno:
 
