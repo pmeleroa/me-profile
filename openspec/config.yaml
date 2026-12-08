@@ -439,6 +439,87 @@ rules:
       destacada con `loading=\"eager\"` y su tamaño) y repetir en varias
       páginas, no solo en un post."
 
+    - "Trabajo futuro pendiente (sitio): descubrimiento y distribución del
+      blog. Hoy no hay feed (`@astrojs/rss` no está en package.json) ni
+      búsqueda. Ideas pendientes, cada una en su propio change: (1) feed
+      RSS/Atom de /blog, justificando la dependencia frente a generarlo con
+      el stack existente; (2) búsqueda estática (Pagefind o similar), solo
+      cuando el volumen la justifique (hoy 14 posts, no urge); (3) la banda
+      y el índice de series y el filtro por serie ya están registrados en la
+      entrada de series de arriba, no duplicarlos; (4) antes de proponer
+      páginas por tag, comprobar si el filtro de /blog con estado en la URL
+      ya cubre la necesidad de enlazar un tag."
+    - "Trabajo futuro pendiente (sitio): credibilidad del posicionamiento
+      (arquitectura y plataformas con IA aplicada). Ideas pendientes: (1)
+      página «Ahora» o «Qué estoy construyendo», enlazando
+      pmeleroa/lab-harness-local y la versión 1.0 del harness; (2) páginas
+      públicas de decisiones de arquitectura (ADR) con formato fijo; (3)
+      sección de charlas o apariciones, solo si existen y están validadas.
+      Toda propuesta debe respetar la regla de no inventar logros,
+      testimonios ni cifras: el contenido sin evidencia se declara pendiente,
+      no se rellena."
+    - "Trabajo futuro pendiente (sitio): peso de las imágenes de marca, ligado
+      a la entrada de Lighthouse (Q05) y a la regla de imágenes de arriba.
+      Medido: `public/avatar.png` y `public/og-image.png` son el mismo archivo
+      (mismo hash, 1,1 MB cada uno): el Hero sirve el avatar a tamaño
+      completo y Layout.astro usa el mismo archivo como og:image por defecto.
+      `public/favicon.svg` pesa 1,5 MB porque incrusta una imagen raster
+      (`<image>`), no es vectorial. Corregirlo en un change propio: separar
+      el og:image (~1200x630, WebP o AVIF) del avatar, servir el avatar con
+      el tamaño real de uso y la pipeline de Astro (astro:assets) y sustituir
+      el favicon por uno vectorial real o por PNG/ICO pequeños. Verificar el
+      peso antes y después y repetir Lighthouse. Opcional y enlazado con el
+      trabajo de `image` obligatorio: og:image generado por post (título y
+      serie sobre una plantilla de marca)."
+    - "Trabajo futuro pendiente (sitio): calidad automatizada. package.json
+      no define scripts de test ni de lint; `astro check` da 0 errores desde
+      add-code-copy-button, que limpió los 10 que ya existían. Ideas
+      pendientes: añadir `astro check` y un comprobador de enlaces rotos al
+      CI existente, y revisar qué carga realmente Partytown (hoy solo reenvía
+      `dataLayer.push` a GA) para decidir si su coste compensa. Cada una en su
+      propio change, con la salida del CI como verificación."
+    - "Trabajo futuro pendiente (sitio): experiencia de lectura. Ideas
+      pendientes: (1) tabla de contenidos lateral en posts largos, como los
+      de la serie del harness; (2) modo claro: no hay ningún
+      `prefers-color-scheme` en src, hoy solo existe el tema oscuro, así que
+      exige decidir antes la paleta y revisar el contraste AA (Q03) de ambos
+      temas; (3) versión en inglés de posts clave: el contexto del
+      repositorio fija el español (es-ES), así que requiere una decisión
+      previa del autor sobre el idioma del sitio antes de proponer nada."
+    - "Trabajo futuro pendiente (sitio): deuda de specs. `openspec validate
+      --all --strict` falla en `blog`, `how-site-is-made` y `site-footer` por
+      17 avisos de requisitos de más de 500 caracteres, ya presentes en main
+      antes de add-code-copy-button (comparado antes y después de archivarlo,
+      sin diferencias). Corregirlo en un change propio: partir cada requisito
+      largo en uno por comportamiento, moviendo ejemplos a escenarios, sin
+      cambiar su significado ni perder ningún escenario. Verificar con
+      `openspec validate --all --strict` sin avisos."
+    - "Trabajo futuro pendiente (sitio): botón de copiar código
+      (add-code-copy-button, ya integrado). Quedó sin verificar: Lighthouse
+      móvil (Q05), el contraste medido con herramienta y los escenarios «sin
+      acceso al portapapeles» y «sin JavaScript», cubiertos solo por la
+      construcción del código. El alcance se limitó a los posts del blog por
+      decisión del autor: si se amplía a /lab y /como-se-hace, extraer el
+      script y los estilos de blog/[slug].astro a un módulo compartido en vez
+      de duplicarlos. Regla de contenido que se deriva: un bloque que el
+      lector deba copiar va con un lenguaje de código, sin prefijo `$ ` y sin
+      la salida pegada; `text` y `txt` no llevan botón salvo con el meta `copy`."
+    - "Trabajo futuro pendiente (sitio): puntero de ratón fijo visto en
+      pablomeleroalonso.me desde otra sesión de navegador. El código del sitio
+      no dibuja ningún cursor personalizado (solo el parpadeo del titular en
+      Hero.astro y el brillo de las tarjetas de Experience.astro, que no es un
+      puntero), y se sospecha de la extensión Claude in Chrome. Sin confirmar:
+      probar en una ventana de incógnito y con la extensión desactivada. Solo si
+      aparece sin extensiones hay que investigar el HTML desplegado."
+    - "Trabajo futuro pendiente (repositorio): ramas locales con trabajo sin
+      integrar tras limpiar las 28 ya fusionadas. `feat/skills-catalog-cleanup`
+      tiene la PR #38 abierta; `feat/experience-skill-mapping` y
+      `fix/fix-reveal-visibility` solo contienen el andamiaje de su change, sin
+      PR (la segunda enlaza con la entrada de `.reveal` de arriba);
+      `backup/add-blog-series-label-pre-rewrite` es una copia de seguridad
+      previa a reescribir la historia. Decidir cada una: retomar, archivar o
+      borrar. Hay además 3 ramas de Dependabot solo en remoto."
+
   tasks:
     - Cada tarea de implementación de un requisito de contenido público debe
       incluir su verificación (comando ejecutado + resultado observado), no
