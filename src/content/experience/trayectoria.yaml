@@ -57,8 +57,8 @@ roles:
     org: Carrefour España
     start: { year: 2008, month: 5 }
     sector: cliente
-    text: "Tras cuatro años como proveedor, el cliente me fichó. En diez años pasé de líder técnico a definir la arquitectura del BackOffice, coordinando equipo propio y factorías. Automaticé los despliegues para entregar más rápido y más a menudo, e implanté ITSM y métricas. Al final volví a estudiar código para no llegar a arquitecto con la técnica oxidada. Me llevé dos reglas: sin medir no hay mejora, y la factoría también es equipo."
-    tags: [Liderazgo técnico, Factorías de software, Automatización de despliegues, ITSM]
+    text: "Tras cuatro años como proveedor, el cliente me fichó. En diez años pasé de liderar iniciativas de Supply Chain, eCommerce y operaciones a definir la arquitectura del BackOffice, coordinando equipo propio y factorías. Automaticé los despliegues para entregar más rápido y más a menudo, e implanté ITSM y métricas. Al final volví a estudiar código para no llegar a arquitecto con la técnica oxidada. Me llevé dos reglas: sin medir no hay mejora, y la factoría también es equipo."
+    tags: [Liderazgo técnico, eCommerce, Factorías de software, Automatización de despliegues, ITSM]
   - id: carrefour-2018
     title: Arquitecto de Soluciones IT
     org: Carrefour España
@@ -71,8 +71,8 @@ roles:
     org: El Corte Inglés
     start: { year: 2019, month: 9 }
     sector: cliente
-    text: "Me buscaron para construir desde cero la base cloud y de integración. Dejé en marcha dos plataformas que no existían: la de contenedores, sobre OpenShift, y la de eventos, con Kafka como columna entre sistemas. Sobre ellas llegó la analítica en tiempo real. Aprendí que una plataforma es un producto: si los equipos no la quieren usar, da igual lo buena que sea."
-    tags: [Cloud-native, OpenShift, Kafka, Integración, Tiempo real]
+    text: "Me buscaron para construir desde cero la base cloud y de integración, sobre Azure y Google Cloud. Dejé en marcha dos plataformas que no existían: la de contenedores, sobre OpenShift, y la de eventos, con Kafka como columna entre sistemas. Sobre ellas llegó la analítica en tiempo real. Aprendí que una plataforma es un producto: si los equipos no la quieren usar, da igual lo buena que sea."
+    tags: [Multicloud, OpenShift, Kafka, Integración, Tiempo real]
   - id: el-corte-ingles-2023
     title: Responsable del Área de Arquitectura Técnica
     org: El Corte Inglés
@@ -85,8 +85,8 @@ roles:
     org: NFQ
     start: { year: 2026, month: 2 }
     sector: consultoria
-    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Acompañé a una aseguradora en su modernización: estandaricé y modernicé sus marcos de arquitectura y de gobierno, con buena parte del proceso apoyado en IA. Fue una etapa corta: veía limitado el foco en IA que buscaba."
-    tags: [Gobierno de arquitectura, Modernización, Arquitectura asistida por IA]
+    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Definí estrategias de arquitectura empresarial y acompañé a una aseguradora en su modernización: estandaricé y modernicé sus marcos de arquitectura y de gobierno, con buena parte del proceso apoyado en IA. Fue una etapa corta: veía limitado el foco en IA que buscaba."
+    tags: [Arquitectura empresarial, Gobierno de arquitectura, Modernización, Arquitectura asistida por IA]
   - id: knowmad-mood-2026
     title: Principal Architect · AI‑Native Engineering  # guion no separable (U+2011): «AI-Native» no se parte
     org: Knowmad Mood
