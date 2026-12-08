@@ -193,14 +193,14 @@ const breadcrumbJsonLd = {
 
     <!-- Article Content -->
     <article class="article-body">
-      <div class="container article-content">
+      <div class="container article-content" data-code-copy-scope data-post-id={post.id}>
         <Content />
       </div>
     </article>
 
     <!-- Series navigation -->
     {showSeriesNav && (
-      <SeriesNav seriesId={currentSeriesId!} seriesTitle={seriesData.data.title} parts={seriesParts} currentId={post.id} isLast={isLastPart} />
+      <SeriesNav seriesId={currentSeriesId!} seriesTitle={seriesData!.data.title} parts={seriesParts} currentId={post.id} isLast={isLastPart} />
     )}
 
     <!-- Author bio -->
@@ -578,6 +578,85 @@ const breadcrumbJsonLd = {
     font-size: 0.9rem;
   }
 
+  /* ── Botón de copiar código ── */
+  /* El contenedor lo crea el script; el margen pasa del pre al contenedor. */
+  .article-content :global(.code-block) {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  .article-content :global(.code-block pre) {
+    margin-bottom: 0;
+  }
+
+  .article-content :global(.code-copy) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #c9d1d9;
+    background: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    transition: border-color var(--ease), color var(--ease);
+  }
+
+  .article-content :global(.code-copy:hover) {
+    color: #fff;
+    border-color: var(--color-accent);
+  }
+
+  .article-content :global(.code-copy:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .article-content :global(.code-copy svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  /* Varias líneas: esquina superior derecha, siempre visible (sin depender de hover). */
+  .article-content :global(.code-block:not([data-compact]) .code-copy) {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  /* Franja superior reservada: el botón no pisa ninguna línea del bloque. */
+  .article-content :global(.code-block:not([data-compact]) pre) {
+    padding-top: 2.75rem;
+  }
+
+  /* Una línea: columna propia a la derecha, solo icono; el texto nunca queda tapado. */
+  .article-content :global(.code-block[data-compact]) {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .article-content :global(.code-block[data-compact] pre) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .article-content :global(.code-block[data-compact] .code-copy) {
+    flex: none;
+    width: 2.75rem;
+    padding: 0;
+    border-radius: var(--r-md);
+  }
+
+  .article-content :global(.code-block[data-compact] .code-copy-label) {
+    display: none;
+  }
+
   .article-content :global(hr) {
     border: none;
     border-top: 1px solid var(--color-border);
@@ -710,3 +789,88 @@ const breadcrumbJsonLd = {
     outline-offset: 3px;
   }
 </style>
+
+<script>
+  type DataLayerWindow = Window & { dataLayer?: unknown[] };
+
+  const COPY_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+  const DONE_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const LABEL = 'Copiar';
+  const LABEL_DONE = 'Copiado ✓';
+
+  // Mismo criterio que ShareButton: Partytown solo reenvía `dataLayer.push`.
+  function trackCopy(postId: string, language: string) {
+    const dataLayer = (window as DataLayerWindow).dataLayer;
+    if (Array.isArray(dataLayer)) {
+      dataLayer.push([
+        'event',
+        'copy_code',
+        { content_type: 'blog_post', item_id: postId, code_language: language },
+      ]);
+    }
+  }
+
+  function setupCodeCopy() {
+    const scope = document.querySelector<HTMLElement>('[data-code-copy-scope]');
+    if (!scope || !navigator.clipboard) return;
+
+    const postId = scope.dataset.postId ?? '';
+    const liveRegion = document.createElement('div');
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.style.cssText =
+      'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;';
+    document.body.appendChild(liveRegion);
+
+    scope.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+      const language = pre.dataset.language ?? '';
+      const eligible = (language !== 'text' && language !== 'txt') || pre.hasAttribute('data-copy');
+      const code = pre.querySelector('code');
+      if (!eligible || !code) return;
+
+      const lineCount = Array.from(code.querySelectorAll('.line')).filter(
+        (line) => (line.textContent ?? '').trim() !== '',
+      ).length;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      if (lineCount === 1) wrap.dataset.compact = '';
+      pre.before(wrap);
+      wrap.appendChild(pre);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-copy';
+      button.setAttribute('aria-label', 'Copiar código');
+      button.innerHTML = `${COPY_ICON}<span class="code-copy-label">${LABEL}</span>`;
+      wrap.appendChild(button);
+
+      const label = button.querySelector<HTMLElement>('.code-copy-label')!;
+      let resetTimer: number | undefined;
+
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+        } catch {
+          return;
+        }
+        button.querySelector('svg')!.outerHTML = DONE_ICON;
+        label.textContent = LABEL_DONE;
+        liveRegion.textContent = '';
+        window.setTimeout(() => (liveRegion.textContent = 'Código copiado'), 50);
+        trackCopy(postId, language);
+
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          button.querySelector('svg')!.outerHTML = COPY_ICON;
+          label.textContent = LABEL;
+          liveRegion.textContent = '';
+        }, 2000);
+      });
+    });
+  }
+
+  setupCodeCopy();
+</script>

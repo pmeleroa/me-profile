@@ -7,7 +7,19 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     // El tema por defecto (github-dark) deja los comentarios en 3,04:1 sobre el fondo; este llega a AA (Q03).
-    shikiConfig: { theme: 'github-dark-high-contrast' },
+    shikiConfig: {
+      theme: 'github-dark-high-contrast',
+      transformers: [
+        {
+          // El meta de un bloque (```text copy) lo ve Shiki en build pero no llega al HTML:
+          // lo trasladamos a `data-copy` para que el script del artículo lo lea.
+          pre(node) {
+            const meta = this.options.meta?.__raw ?? '';
+            if (meta.split(/\s+/).includes('copy')) node.properties['data-copy'] = '';
+          },
+        },
+      ],
+    },
   },
   redirects: {
     '/gamification/test-memoria.html': '/lab/test-memoria',

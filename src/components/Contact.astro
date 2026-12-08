@@ -2,7 +2,7 @@
 import { contact } from "../data/contact";
 
 // El email se codifica en build-time; nunca aparece en texto plano en el HTML.
-const encodedEmail = Buffer.from(contact.email).toString("base64");
+const encodedEmail = btoa(contact.email);
 ---
 
 <section class="contact" id="contact">
