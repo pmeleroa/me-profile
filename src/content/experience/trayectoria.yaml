@@ -28,13 +28,13 @@ formation:
     title: Ingeniería Técnica en Informática de Sistemas
     org: UPM
     date: { year: 2004 }
-    text: Universidad Politécnica de Madrid. La base técnica sobre la que se apoya todo lo que vino después.
+    text: "Empezó con una extraescolar de BASIC en el colegio y con la manía de querer saber cómo funcionan las cosas por dentro. La carrera le dio método a esa curiosidad. Aún no la había terminado cuando ya programaba en Accenture: ahí nace la línea de Tecnología."
   - id: upm-master-2010
     kind: titulacion
     title: Máster en Dirección de Sistemas de Información y Comunicación
     org: UPM
     date: { year: 2010 }
-    text: Universidad Politécnica de Madrid. Dirección y gobierno de los sistemas de información, cursado mientras lideraba equipos técnicos en Carrefour.
+    text: "Lo cursé los fines de semana, mientras lideraba equipos en Carrefour. Sabía construir; me faltaba el lenguaje del negocio para decidir qué construir y defender por qué. Me traje tres ideas que sigo usando: alinear la tecnología con el negocio, gobernarla y acompañar el cambio. Donde más me sirvió fue en el comité de arquitectura de 2018: ahí nace la línea de Procesos."
 
 roles:
   - id: accenture-2004
