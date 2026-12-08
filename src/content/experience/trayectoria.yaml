@@ -161,3 +161,4 @@ training:
   - { title: "Capacidades y limitaciones de la IA", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
   - { title: "Claude Code 101", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
   - { title: "Claude Code en acción", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "OWASP Top 10 for Large Language Model Applications", org: "Knowmad Mood", kind: curso, date: { year: 2026 }, hours: 16, role: knowmad-mood-2026 }
