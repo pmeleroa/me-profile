@@ -10,7 +10,7 @@ intro: Empecé en consultoría, pasé 18 años del lado del cliente y he vuelto.
 # texture: rayada | lisa (el componente decide cómo se dibuja la vía)
 sectors:
   - { id: consultoria, label: Consultoría, texture: rayada }
-  - { id: cliente, label: Cliente Final, texture: lisa }
+  - { id: cliente, label: Cliente final, texture: lisa }
 
 # Un dominio está en foco desde el rol `from` hasta el rol anterior a `until` (sin `until`: sigue activo).
 # Las líneas son las cuatro del site (tecnología, procesos y personas, con la IA amplificándolos):
@@ -20,7 +20,7 @@ domains:
   - { id: TE, name: Tecnología, color: "#61DAFB", from: accenture-2004 }
   - { id: PR, name: Procesos, color: "#F6AD55", from: carrefour-2018 }
   - { id: PE, name: Personas, color: "#FC8181", from: carrefour-2008 }
-  - { id: IA, name: Inteligencia Artificial, color: "#A78BFA", from: el-corte-ingles-2023 }
+  - { id: IA, name: Inteligencia artificial, color: "#A78BFA", from: el-corte-ingles-2023 }
 
 # Años de las dos titulaciones: el CV no los da; se mantienen los del YAML actual.
 formation:

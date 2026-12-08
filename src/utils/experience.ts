@@ -69,8 +69,10 @@ const dateLabel = (d: Dt) => (d.month ? `${MONTHS[d.month - 1][0].toUpperCase()}
 function durationLabel(a: Dt, b: Dt): { text: string; months: number } {
   const months = key(b) - key(a);
   if (months < 12) return { text: `${months} ${months === 1 ? 'mes' : 'meses'}`, months };
-  const years = Math.round(months / 12);
-  return { text: `${years} ${years === 1 ? 'año' : 'años'}`, months };
+  // Desde un año, se redondea al medio año más cercano: 17 meses es «1 año y medio», no «1 año».
+  const halves = Math.round(months / 6);
+  const years = Math.floor(halves / 2);
+  return { text: `${years} ${years === 1 ? 'año' : 'años'}${halves % 2 ? ' y medio' : ''}`, months };
 }
 
 export function buildExperience(data: ExperienceData, now: Date = new Date()) {

@@ -74,7 +74,7 @@ El titular SHALL mostrar «N años. M estaciones.». N MUST calcularse como el a
 - **THEN** el titular sigue diciendo «8 estaciones»
 
 ### Requirement: Duración de cada tramo
-Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años redondeados en otro caso. La diferencia MUST calcularse en meses, tomando enero cuando un rol no tiene mes. Una parada de formación intermedia MUST NOT partir el tramo. El tramo que sale de la estación actual MUST indicar «En curso».
+Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años redondeados al medio año más cercano en otro caso (por ejemplo, «1 año y medio»). La diferencia MUST calcularse en meses, tomando enero cuando un rol no tiene mes. Una parada de formación intermedia MUST NOT partir el tramo. El tramo que sale de la estación actual MUST indicar «En curso».
 
 #### Scenario: Tramos actuales
 - **WHEN** se genera la página con los datos actuales
@@ -95,7 +95,7 @@ El plano SHALL dibujar una línea por dominio, identificada por su abreviatura y
 - **THEN** TE (Tecnología) está en foco desde Accenture 2004 sin fin
 - **AND** PE (Personas), desde Carrefour España 2008 sin fin
 - **AND** PR (Procesos), desde Carrefour España 2018 (Arquitecto de Soluciones IT) sin fin
-- **AND** IA (Inteligencia Artificial), desde El Corte Inglés 2023 sin fin
+- **AND** IA (Inteligencia artificial), desde El Corte Inglés 2023 sin fin
 
 ### Requirement: Estados de una línea de dominio
 Mientras el dominio está en foco, su línea SHALL dibujarse gruesa y con su color pleno. Cuando deja de estarlo, MUST continuar fina y apagada hasta la estación actual. Solo las líneas cuyo foco no ha terminado MUST continuar, discontinuas, hasta la estación final.
