@@ -1608,6 +1608,8 @@ img, video {
    ============================================================ */
 
 .footer {
+  /* Más claro que --color-text-muted (3.9:1): 6:1 sobre el fondo, AA para texto pequeño. */
+  --color-footer-text: #8a8aae;
   padding: 2rem 0;
   border-top: 1px solid var(--color-border);
 }
@@ -1621,11 +1623,13 @@ img, video {
 
 .footer-copy {
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: var(--color-footer-text);
 }
 
 .footer-copy a {
   color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
   transition: opacity var(--ease);
 }
 
@@ -1640,7 +1644,7 @@ img, video {
 
 .footer-links a {
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: var(--color-footer-text);
   transition: color var(--ease);
 }
 
