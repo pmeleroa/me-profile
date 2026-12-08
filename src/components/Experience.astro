@@ -475,6 +475,8 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
       panel.append(title);
       if (meta) panel.append(meta);
       if (detail) panel.append(detail);
+      // Cada selección empieza por el título y la introducción, no donde dejó el scroll la anterior.
+      panel.scrollTop = 0;
     };
 
     // Conector de puntos entre el título de la parada seleccionada y la tarjeta (que queda fija en vertical).
