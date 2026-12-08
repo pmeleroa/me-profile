@@ -88,7 +88,7 @@ roles:
     text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Acompañé a una aseguradora en su modernización: estandaricé y modernicé sus marcos de arquitectura y de gobierno, con buena parte del proceso apoyado en IA. Fue una etapa corta: veía limitado el foco en IA que buscaba."
     tags: [Gobierno de arquitectura, Modernización, Arquitectura asistida por IA]
   - id: knowmad-mood-2026
-    title: Principal Architect
+    title: Principal Architect · AI‑Native Engineering  # guion no separable (U+2011): «AI-Native» no se parte
     org: Knowmad Mood
     start: { year: 2026, month: 8 }
     sector: consultoria
@@ -96,7 +96,9 @@ roles:
     text: |-
       En Knowmad Mood acompaño a clientes a incorporar la IA en el ciclo de vida del software, con una propuesta que va de la estrategia a los equipos: diagnóstico, plataforma de IA corporativa, agentes de código y formación. Diseño las propuestas, trabajo dentro de los proyectos y formo al equipo.
 
-      Según su madurez, muchas organizaciones oscilan entre dos extremos: generar código sin especificación ni trazabilidad, o prohibir la IA por regulación, datos sensibles o soberanía. Mi trabajo está en medio: especificar antes de generar, medir si de verdad mejora y conseguir que el camino fácil sea el correcto. Con una convicción: la IA amplifica a las personas, no las sustituye.
+      Según su madurez, muchas organizaciones oscilan entre dos extremos: generar código sin especificación ni trazabilidad, o prohibir la IA por regulación, datos sensibles o soberanía. Mi trabajo está en medio: especificar antes de generar, medir si de verdad mejora y conseguir que el camino fácil sea el correcto.
+
+      Es la estación donde convergen las cuatro líneas de este plano: la IA como foco principal, sin perder de vista la tecnología, definiendo y transformando procesos, y siempre colaborando con quienes hacen el trabajo. Con una convicción: la IA amplifica a las personas, no las sustituye.
     tags: [IA en el SDLC, Spec-Driven Development, Agentes de código, Evaluación de IA, Gobierno de la IA]
 
 final:
