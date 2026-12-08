@@ -252,8 +252,11 @@ Retomar trae la conversación y nada más. Cuatro cosas se quedan fuera a propó
 
 Los dos `meta` de la sesión de la demo, con `jq`:
 
+```bash
+jq -c 'select(.type == "meta") | {ts, model, contextWindow}' "$S"
+```
+
 ```text
-$ jq -c 'select(.type == "meta") | {ts, model, contextWindow}' "$S"
 {"ts":"2026-11-26T11:40:02.744Z","model":"qwen2.5:7b","contextWindow":8192}
 {"ts":"2026-11-26T11:41:52.816Z","model":"qwen2.5:7b","contextWindow":8192}
 ```
@@ -384,8 +387,11 @@ call_j09hvwlp  Bash  deny  hook
 
 Las tres juntas responden a la pregunta del principio. Por ejemplo, el `Edit` que metió el caso del carrito vacío dentro del primer test (`call_ztxro9rv`) es `ok` en la primera y `user once` en la tercera. Lo aprobé yo sin ver el diff: el permiso dice que lo autoricé, y `git diff` dice lo que hizo. Lo que los permisos no controlan, como en la parte 4, queda por lo menos atribuido. El commit cortado, `call_bupz6s7d`, es el que recibió el resultado sintético al retomar:
 
+```bash
+jq -r 'select(.type == "message") | .message.content[] | select(.type == "tool_result" and .content == "Session ended before this tool ran.") | .tool_use_id' "$S"
+```
+
 ```text
-$ jq -r 'select(.type == "message") | .message.content[] | select(.type == "tool_result" and .content == "Session ended before this tool ran.") | .tool_use_id' "$S"
 call_bupz6s7d
 ```
 

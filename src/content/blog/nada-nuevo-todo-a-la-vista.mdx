@@ -221,8 +221,11 @@ Lo de la parte 3, en vivo: tras compactar, el modelo contesta en inglés y con u
 
 **El transcript.** Con las consultas `jq` de la parte 8 y una nueva, los tres `meta` (el arranque, el `/model` y el `/resume`) y lo que razonó el modelo en cada turno:
 
+```bash
+jq -c 'select(.type == "meta") | {ts, model, contextWindow}' "$S"
+```
+
 ```text
-$ jq -c 'select(.type == "meta") | {ts, model, contextWindow}' "$S"
 {"ts":"2026-12-01T08:10:16.559Z","model":"qwen2.5:7b","contextWindow":16384}
 {"ts":"2026-12-01T08:10:28.680Z","model":"qwen3:8b","contextWindow":16384}
 {"ts":"2026-12-01T08:35:58.949Z","model":"qwen3:8b","contextWindow":16384}
@@ -295,8 +298,11 @@ export const UNATTENDED_DENIAL =
 
 En la tienda, con el binario y sin terminal: los tests pasan por una regla `--allow`, y escribir `NOTAS.md` pregunta y nadie contesta.
 
+```bash
+echo "Ejecuta npm test con Bash y dime cuántos tests pasan. Después anota ese número en NOTAS.md." | harness -m qwen3:8b --context-window 16384 --allow "Bash(npm test)" --output-format stream-json 2>/dev/null | jq -r 'select(.t == "tool_start" or .t == "permission_decision" or .t == "run_end") | [.t, .call.name // .reason, .decision // "", .source // ""] | @tsv'
+```
+
 ```text
-$ echo "Ejecuta npm test con Bash y dime cuántos tests pasan. Después anota ese número en NOTAS.md." | harness -m qwen3:8b --context-window 16384 --allow "Bash(npm test)" --output-format stream-json 2>/dev/null | jq -r 'select(.t == "tool_start" or .t == "permission_decision" or .t == "run_end") | [.t, .call.name // .reason, .decision // "", .source // ""] | @tsv'
 permission_decision	Bash	allow	policy
 tool_start	Bash		
 permission_decision	Write	deny	unattended
