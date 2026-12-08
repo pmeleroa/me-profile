@@ -24,8 +24,8 @@
 
 ## 4. Integración
 
-- [ ] 4.1 Ejecutar `npm run build` y `npx astro check` sin errores, y recorrer un post de cada tipo de bloque (`bash`, `ts`, `json`, `diff`, `text copy` y `text` sin `copy`). Registrar los comandos y el resultado. Rollback: `git revert` de los commits del change, que están separados en contenido (1) y código (2 y 3).
-- [ ] 4.2 Ejecutar `openspec validate add-code-copy-button --strict` y comprobar que pasa; contrastar cada escenario de `specs/blog/spec.md` con la verificación que lo cubre.
+- [ ] 4.1 Ejecutar `npm run build` y `npx astro check` sin errores, y recorrer un post de cada tipo de bloque (`bash`, `ts`, `json`, `diff`, `text copy` y `text` sin `copy`). Registrar los comandos y el resultado. Rollback: `git revert` de los commits del change, que están separados en contenido (1) y código (2 y 3). PENDIENTE: `npm run build` pasa y se recorrieron `bash`, `ts`, `text copy` y `text` en dos posts, pero `npx astro check` da 10 errores que ya existían en `main` (BlogPreview, Contact, skills/[slug] y `seriesData` en `[slug].astro:203`), ajenos a este change; no se marca hasta decidir si bastan o se corrigen.
+- [x] 4.2 Ejecutar `openspec validate add-code-copy-button --strict` y comprobar que pasa; contrastar cada escenario de `specs/blog/spec.md` con la verificación que lo cubre. Hecho: `openspec validate add-code-copy-button --strict` pasa. Escenarios cubiertos con prueba en navegador salvo dos, que quedan cubiertos solo por construcción del código: «Navegador sin acceso al portapapeles» (el script sale sin inyectar si falta `navigator.clipboard`) y «Página sin JavaScript» (el botón lo crea el script).
 
 ## Workflow follow-up
 
