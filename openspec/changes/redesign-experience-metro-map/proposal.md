@@ -23,8 +23,8 @@ Los datos viven en un recurso YAML, así que la página se mantiene editando con
 - **Plano vertical en todos los anchos,** con dos líneas en una sola línea de tiempo:
   - **Formación:** un tubo con relleno por hito, con dos hoy: Ingeniería en Informática de Sistemas (UPM, 2004) y Máster (UPM, 2010). Cada tubo empieza en la estación del hito y termina uniéndose a la vía de la carrera, con una curva, en el primer rol que viene después. La línea de formación no se interrumpe: sin hito va punteada, y llega así hasta «¿Hablamos?».
   - **Carrera:** 8 estaciones de rol y la estación final «¿Hablamos?».
-- **Cinco líneas de dominio (SC, EC, CI, GA, IA) en modelo híbrido:** cada una va en grueso mientras es el foco, sigue en fino y apagado después y, si sigue activa, continúa en discontinua hasta la estación final.
-- **Vía de la carrera en dos tonos neutros** según el sector: consultoría y cliente final.
+- **Cuatro líneas de dominio (TE, PR, PE, IA), las mismas que las categorías de skills del site:** cada una se suma en su rol, va en grueso mientras es el foco y continúa en discontinua hasta la estación final. El modelo admite además el estado fino y apagado para un dominio que termine, aunque hoy ninguno lo usa.
+- **Vía de la carrera con dos texturas** según el sector, del mismo color: rayada para consultoría y lisa para cliente final.
 - **Detalle de cada parada,** de rol o de formación. Los textos que el autor no haya escrito se publican como «Pendiente».
 - **Formación complementaria dentro de los roles:** los cursos y certificaciones van en una lista propia del YAML (`training`). Cada uno se asigna, por su fecha, al rol en el que se hizo, y aparece en su detalle en un bloque plegable «Formación en esta etapa». No crea paradas ni alarga el plano. Si la fecha no basta para saber el rol, el autor lo indica.
 - **Interacción:** en escritorio, panel lateral fijo; en móvil, acordeón bajo cada parada. Se arranca en «Usted está aquí», se selecciona con puntero o teclado y cada parada tiene un ancla. Sin JavaScript, la página se ve completa como lista ordenada.

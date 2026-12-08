@@ -1,5 +1,6 @@
 import { defineCollection, z, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { assignTraining } from './utils/training';
 
 const seriesCollection = defineCollection({
   loader: glob({ pattern: '**/*.yaml', base: './src/content/series' }),
@@ -38,7 +39,7 @@ const experienceCollection = defineCollection({
       headline: z.string().min(1),
       intro: z.string().min(1),
       sectors: z
-        .array(z.object({ id: kebabId, label: z.string().min(1), tone: z.enum(['claro', 'medio']) }))
+        .array(z.object({ id: kebabId, label: z.string().min(1), texture: z.enum(['rayada', 'lisa']) }))
         .min(1),
       domains: z
         .array(
@@ -70,6 +71,19 @@ const experienceCollection = defineCollection({
           }),
         )
         .min(1),
+      // Formación complementaria: el rol se calcula por fecha (design.md, D9).
+      training: z
+        .array(
+          z.object({
+            title: z.string().min(1),
+            org: z.string().min(1),
+            kind: z.enum(['certificacion', 'curso']),
+            date: dateSchema,
+            hours: z.number().int().positive().optional(),
+            role: kebabId.optional(),
+          }),
+        )
+        .default([]),
       final: z.object({
         title: z.string().min(1),
         cta: z.object({ label: z.string().min(1), href: z.string().startsWith('/') }),
@@ -101,6 +115,12 @@ const experienceCollection = defineCollection({
 
       const current = d.roles.filter((r) => r.current).length;
       if (current !== 1) fail(['roles'], `debe haber exactamente un rol actual y hay ${current}`);
+
+      d.training.forEach((t, i) => {
+        const res = assignTraining(d.roles, t);
+        if ('error' in res)
+          fail(['training', i, t.role !== undefined && !res.error.includes('anterior') ? 'role' : 'date'], `«${t.title}»: ${res.error}`);
+      });
 
       d.domains.forEach((dom, i) => {
         const from = roleIdx.get(dom.from);

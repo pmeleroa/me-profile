@@ -17,7 +17,7 @@ const inkOn = (hex: string) => {
   return (l + 0.05) / (lum('#08080f') + 0.05) >= (1.05) / (l + 0.05) ? '#08080f' : '#ffffff';
 };
 const laneIndex = (id: string) => exp.laneIds.indexOf(id);
-const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--${s.kind}${s.tone ? ` seg--${s.tone}` : ''}` : '');
+const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg--${s.kind}${s.texture ? ` seg--${s.texture}` : ''}` : '');
 ---
 
 <section class="exp" id="experience" data-experience style={`--lanes: ${exp.laneIds.length}`}>
@@ -36,7 +36,7 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
         </g>
         <rect x="1180" y="110" width="100" height="80" rx="10" fill="#14142b" stroke="#00BDD4" stroke-width="2"/>
         <g stroke="#00BDD4" stroke-width="2"><path d="M 1195 110 v-16 M 1195 190 v16"/><path d="M 1215 110 v-16 M 1215 190 v16"/><path d="M 1235 110 v-16 M 1235 190 v16"/><path d="M 1255 110 v-16 M 1255 190 v16"/></g>
-        <g><use href="#exp-route" y="-26" stroke="#F5C200"/><use href="#exp-route" y="-13" stroke="#D42060"/><use href="#exp-route" y="0" stroke="#8B5CF6"/><use href="#exp-route" y="13" stroke="#5CB845"/><use href="#exp-route" y="26" stroke="#00BDD4"/></g>
+        <g><use href="#exp-route" y="-19.5" stroke="#61DAFB"/><use href="#exp-route" y="-6.5" stroke="#F6AD55"/><use href="#exp-route" y="6.5" stroke="#FC8181"/><use href="#exp-route" y="19.5" stroke="#A78BFA"/></g>
         <circle cx="121" cy="491" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="280" cy="464" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="437" cy="427" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="597" cy="400" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="755" cy="371" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="902" cy="305" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1040" cy="221" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1184" cy="148" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1339" cy="104" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/>
       </svg>
     <div class="container">
@@ -52,7 +52,7 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
         <ul class="exp-legend-row" aria-label="Leyenda de líneas">
           <li><i class="key key--tube"></i>Formación</li>
           {data.sectors.map((s) => (
-            <li><i class={`key key--road key--${s.tone}`}></i>{s.label}</li>
+            <li><i class={`key key--road key--${s.texture}`}></i>{s.label}</li>
           ))}
         </ul>
         <ul class="exp-legend-row" aria-label="Leyenda de dominios">
@@ -62,7 +62,6 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
             </li>
           ))}
         </ul>
-        <p class="exp-legend-note">Grueso: en foco · fino: en el equipaje · discontinuo: sigue en servicio.</p>
       </div>
     </header>
     </div>
@@ -123,6 +122,19 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
                     {row.tags.map((t) => <li>{t}</li>)}
                   </ul>
                 )}
+                {row.training.length > 0 && (
+                  <details class="stop-training" open={row.training.length <= 3}>
+                    <summary>Formación en esta etapa ({row.training.length})</summary>
+                    <ul>
+                      {row.training.map((t) => (
+                        <li>
+                          <span class="tr-title">{t.title}</span>
+                          <span class="tr-meta">{t.org} · {t.dateLabel} · {t.kindLabel}{t.hours ? ` · ${t.hours} h` : ''}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
 
               {row.duration && (
@@ -162,8 +174,8 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
     --lane: 22px;
     --ink: #e8e8f2;
     --soft: #a3a3c2;
-    --road-medio: #7d7da3;
     --tube-fill: #3b3b5e;
+    --hatch: repeating-linear-gradient(45deg, var(--ink) 0 2px, #3b3b5e 2px 4px);
     padding: 0 0 6rem;
   }
   .exp-hero {
@@ -194,13 +206,12 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
   .exp-legend { margin: 1.5rem 0 2.5rem; display: grid; gap: 0.75rem; }
   .exp-legend-row { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.875rem; color: var(--ink); }
   .exp-legend-row li { display: flex; align-items: center; gap: 0.5rem; }
-  .exp-legend-note { font-size: 0.8125rem; color: var(--soft); }
 
   .key { display: inline-block; width: 22px; flex: none; }
   .key--tube { height: 10px; border: 2px solid var(--ink); border-width: 0 2px; background: var(--tube-fill); }
   .key--road { height: 6px; border-radius: 3px; }
-  .key--claro { background: var(--ink); }
-  .key--medio { background: var(--road-medio); }
+  .key--lisa { background: var(--ink); }
+  .key--rayada { background: var(--hatch); }
 
   .badge {
     display: inline-flex; align-items: center; justify-content: center;
@@ -235,11 +246,11 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
   .seg--top { top: 0; height: var(--dot); }
   .seg--bottom { top: var(--dot); bottom: 0; }
   .seg--tube { width: 10px; background: var(--tube-fill); border-style: solid; border-color: var(--ink); border-width: 0 2px; }
-  .seg--tube-dotted { width: 6px; background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 11px); }
+  .seg--tube-dotted { width: 3px; background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 11px); }
   .seg--tube-end { width: 10px; background: var(--tube-fill); border-style: solid; border-color: var(--ink); border-width: 0 2px; height: calc(var(--dot) - 19px); }
   .seg--road { width: 6px; }
-  .seg--claro { background: var(--ink); }
-  .seg--medio { background: var(--road-medio); }
+  .seg--lisa { background: var(--ink); }
+  .seg--rayada { background: var(--hatch); }
   .seg--road-service { width: 6px; background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 11px); }
   .seg--focus { width: 6px; background: var(--c); }
   .seg--baggage { width: 2px; background: var(--c); opacity: 0.4; }
@@ -319,6 +330,13 @@ const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--$
   .stop-text--pending { color: var(--soft); font-style: italic; }
   .stop-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; }
   .stop-tags li { font: 500 0.75rem/1 var(--font-mono); padding: 0.3125rem 0.5rem; border: 1px solid var(--color-border); border-radius: 6px; color: var(--ink); }
+  .stop-training { border-top: 1px solid var(--color-border); padding-top: 0.5rem; }
+  .stop-training summary { cursor: pointer; font: 600 0.8125rem/1.4 var(--font-mono); color: var(--ink); padding: 0.25rem 0; }
+  .stop-training summary:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 2px; border-radius: 4px; }
+  .stop-training ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.625rem; }
+  .stop-training li { display: grid; gap: 0.125rem; min-width: 0; overflow-wrap: anywhere; }
+  .tr-title { color: var(--ink); line-height: 1.4; }
+  .tr-meta { font: 500 0.6875rem/1.4 var(--font-mono); color: var(--soft); }
   .stop-span { margin: 0.5rem 0 0; font: 500 0.6875rem/1.4 var(--font-mono); text-transform: uppercase; color: var(--soft); white-space: nowrap; }
   .stop-span--long { color: #fff; font-weight: 700; }
   .stop-span--now { color: var(--color-accent-light); }

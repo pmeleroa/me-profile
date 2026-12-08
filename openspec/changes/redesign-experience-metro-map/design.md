@@ -19,7 +19,7 @@
 **Goals:**
 
 - Un único YAML del que salen el plano, el detalle, las cifras del titular, las cotas, los dominios y la formación complementaria de cada rol, y el texto de la estación final, sin duplicar hechos a mano.
-- Separar contenido de estilo: el YAML no decide grosores, tonos de vía ni estados.
+- Separar contenido de estilo: el YAML no decide grosores ni estados, y de la vía solo dice qué textura lleva cada sector.
 - Una composición vertical única para todos los anchos. Solo cambia dónde se muestra el detalle.
 - HTML completo y legible sin JavaScript. El script solo añade la selección.
 
@@ -42,19 +42,18 @@ headline: Una sola línea.          # cierre del titular; las cifras se calculan
 intro: Cada estación es un rol. Cada línea de color, un dominio que recogí por el camino y que sigue viajando conmigo.
 
 sectors:                           # solo sectores de la carrera
-  - { id: consultoria, label: Consultoría, tone: claro }
-  - { id: retail,      label: Cliente Final, tone: medio }
+  - { id: consultoria, label: Consultoría, texture: rayada }
+  - { id: retail,      label: Cliente Final, texture: lisa }
 
 domains:
-  - { id: SC, name: Supply Chain, color: "#F5C200", from: accenture-2004, until: carrefour-2008 }
-  - { id: EC, name: eCommerce,    color: "#D42060", from: carrefour-2008, until: carrefour-2018 }
-  - { id: CI, name: Cloud e Integración, color: "#8B5CF6", from: el-corte-ingles-2019, until: el-corte-ingles-2023 }
-  - { id: GA, name: Gobierno de arquitectura, color: "#5CB845", from: el-corte-ingles-2023 }
-  - { id: IA, name: IA aplicada,  color: "#00BDD4", from: nfq-2026 }
+  - { id: TE, name: Tecnología, color: "#61DAFB", from: accenture-2004 }
+  - { id: PR, name: Procesos, color: "#F6AD55", from: carrefour-2018 }
+  - { id: PE, name: Personas, color: "#FC8181", from: carrefour-2008 }
+  - { id: IA, name: Inteligencia Artificial, color: "#A78BFA", from: el-corte-ingles-2023 }
 
 formation:
-  - { id: upm-ingenieria-2004, kind: titulacion, title: Ingeniería en Informática de Sistemas, org: UPM, date: { year: 2004 } }
-  - { id: upm-master-2010,     kind: titulacion, title: Máster, org: UPM, date: { year: 2010 } }
+  - { id: upm-ingenieria-2004, kind: titulacion, title: Ingeniería Técnica en Informática de Sistemas, org: UPM, date: { year: 2004 } }
+  - { id: upm-master-2010,     kind: titulacion, title: Máster en Dirección de Sistemas de Información y Comunicación, org: UPM, date: { year: 2010 } }
 
 roles:
   - { id: accenture-2004, title: Programador Senior, org: Accenture, start: { year: 2004 }, sector: consultoria }
@@ -83,7 +82,7 @@ Ids (anclas):
 | En el YAML | En el componente y el CSS |
 |---|---|
 | Textos de la sección, paradas, dominios, sectores y estación final | Composición, carriles, grosores, estados de línea y forma del tubo de formación |
-| Color de cada dominio (hex validado) | Los dos tonos de la vía: el YAML solo dice `claro` o `medio` |
+| Color de cada dominio (hex validado) | Cómo se dibuja cada textura de la vía: el YAML solo dice `rayada` o `lisa` |
 | Destino del enlace de la estación final (`final.cta.href`, `/contacto`) | El estilo del enlace dentro de la estación |
 
 `headline` se conserva como «Una sola línea.» aunque haya dos líneas: es la metáfora de una sola red, y el autor puede cambiarla en el YAML sin tocar código.
@@ -112,17 +111,17 @@ Una función pura calcula a partir del documento:
 
 - **Filas:** une `formation` y `roles` y las ordena por fecha (año, y mes si lo hay). Si hay empate, la formación va primero. Así quedan Ingeniería 2004 antes de Accenture 2004 y el Máster 2010 entre Carrefour 2008 y Carrefour 2018.
 - **Titular:** años = año en curso del build menos el año del primer rol; estaciones = número de roles.
-- **Cotas, solo entre roles consecutivos:** meses de diferencia si los dos tienen mes, años de diferencia en otro caso, y menos de 12 meses se escribe en meses. El tramo que sale del rol `current` es «En curso». La cota más larga va en negrita, como el «10 AÑOS» del PDF. Una fila de formación intermedia no parte el tramo: la cota va en la fila del rol del que sale.
+- **Cotas, solo entre roles consecutivos:** la diferencia se calcula siempre en meses, tomando enero cuando un rol no tiene mes; menos de 12 meses se escribe en meses y desde 12 se redondea a años. El tramo que sale del rol `current` es «En curso». La cota más larga va en negrita, como el «10 AÑOS» del PDF. Una fila de formación intermedia no parte el tramo: la cota va en la fila del rol del que sale.
 - **Por rol:** los dominios en foco (`idx(from) <= idx(rol) < idx(until)`, contando solo roles) y su formación complementaria (D9), en orden cronológico.
 - **Estado de cada carril en cada fila:** `off`, `focus`, `baggage` o `service`.
 
-Con los datos confirmados, el rol de Carrefour España 2018 no tiene ningún dominio en foco: EC termina al llegar a él y CI empieza en 2019. Su detalle omite la fila de dominios en lugar de inventar uno.
+Los dominios de los datos actuales no tienen `until`, así que todos los roles desde Accenture 2004 tienen al menos uno en foco. Si un rol futuro no tuviera ninguno, su detalle omite la fila de dominios en lugar de inventar uno.
 
 ### D3. Vía dibujada por fila, en carriles fijos
 
 El plano es la propia `<ol>` de paradas. Cada `<li>` es una rejilla de dos columnas:
 
-- **Columna de vía, de ancho fijo:** 7 carriles, en este orden: formación (F), carrera (V), SC, EC, CI, GA e IA. Cada carril pinta su tramo en esa fila con elementos decorativos (`aria-hidden`) de alto completo y una clase por estado. Una línea sin parada en esa fila la atraviesa. Una parada de formación pinta su anillo en F, y un rol, el suyo en V.
+- **Columna de vía, de ancho fijo:** 6 carriles, en este orden: formación (F), carrera (V), TE, PR, PE e IA. Cada carril pinta su tramo en esa fila con elementos decorativos (`aria-hidden`) de alto completo y una clase por estado. Una línea sin parada en esa fila la atraviesa. Una parada de formación pinta su anillo en F, y un rol, el suyo en V.
 - **Columna de contenido:** el nombre de la parada, su organización y fecha, la cota y el detalle.
 
 Las líneas se estiran con el contenido de la fila. Cuando el acordeón del móvil despliega un detalle, todas las líneas que pasan por esa fila crecen con él sin recalcular coordenadas.
@@ -141,16 +140,16 @@ Las líneas se estiran con el contenido de la fila. Cuando el acordeón del móv
 |---|---|
 | Formación, sin hito | Línea discontinua de 6 px en `--color-text`, con el mismo patrón que las demás vías discontinuas (6 px de trazo y 5 px de hueco), continua desde el primer hito hasta la estación final |
 | Formación, con hito | Un tubo por hito: dos bordes de 2 px en `--color-text` y relleno sólido (`--tube-fill`, ≈10 px de ancho). Empieza en el anillo de la estación del hito y termina en una curva blanca que se une a la vía de la carrera |
-| Carrera, consultoría | Gruesa (≈6 px) en `--color-text` (#e8e8f2) |
-| Carrera, cliente final | Gruesa en un gris medio local con ≥3:1 sobre el fondo (1.4.11); el valor se fija y se mide en el apply |
+| Carrera, consultoría | Gruesa (≈6 px) en `--color-text`, rayada en diagonal |
+| Carrera, cliente final | Gruesa (≈6 px) en `--color-text`, lisa. Se distingue por la textura y no por el tono porque el contraste entre dos grises no se leía, y se evita un color de sector que se confunda con los de los dominios |
 | Carrera tras la estación actual | Gruesa discontinua en `--color-text` |
 | Dominio `focus` | Gruesa (≈6 px), color pleno |
 | Dominio `baggage` | Fina (≈2 px), color al ≈35–40 % de opacidad, hasta la estación actual |
 | Dominio `service` | Gruesa discontinua, de la estación actual a la final |
 
-Colores de dominio, definidos en el YAML: SC `#F5C200`, EC `#D42060`, CI `#8B5CF6`, GA `#5CB845` e IA `#00BDD4`, el acento del sitio. El texto de los marcadores de abreviatura usa, para cada color, el que más contraste dé, oscuro (`#08080f`) o blanco, porque ninguno sirve para todos. Se verifica ≥4.5:1 en el apply.
+Colores de dominio, definidos en el YAML: TE `#61DAFB`, PR `#F6AD55`, PE `#FC8181` e IA `#A78BFA`, los mismos que las categorías de skills del site. El texto de los marcadores de abreviatura usa, para cada color, el que más contraste dé, oscuro (`#08080f`) o blanco, porque ninguno sirve para todos. Se verifica ≥4.5:1 en el apply.
 
-La formación se distingue por su forma de tubo, no por el color. El estado `baggage` tiene poco contraste a propósito. No es la única fuente de la información: el detalle de cada rol nombra en texto sus dominios en foco, y la leyenda los nombra todos.
+La formación se distingue por su forma de tubo, no por el color. El estado `baggage` (hoy sin uso, porque ningún dominio tiene `until`) tiene poco contraste a propósito. No es la única fuente de la información: el detalle de cada rol nombra en texto sus dominios en foco, y la leyenda los nombra todos.
 
 ### D5. Interacción: HTML primero y mejora con un script mínimo
 
@@ -173,14 +172,14 @@ La formación se distingue por su forma de tubo, no por el color. El estado `bag
  | headline (YAML)                                              |
  | intro (YAML)        leyenda: formacion, sectores, dominios   |
  +------------------------------+------------------------------+
- | <ol> plano: 7 carriles +     | <aside> panel sticky         |
+ | <ol> plano: 6 carriles +     | <aside> panel sticky         |
  | contenido   ~45%             |  ~55%    (solo >= ~740px)    |
  +------------------------------+------------------------------+
 ```
 
 - **Tipografía:** Inter y JetBrains Mono, los tokens del sitio. La organización con la fecha y las cotas van en mono.
 - **Texto:** `--color-text` o un token local con ≥4.5:1, nunca `--color-text-muted` (Q03).
-- **Carriles:** de ≈15 px, así que la columna de vía mide ≈113 px. A 360–400 px de ancho quedan ≈220–235 px para el texto, y los cargos largos ocupan dos líneas. Está comprobado en el lienzo de opciones.
+- **Carriles:** de ≈15 px, así que la columna de vía mide ≈90 px. A 360–400 px de ancho quedan ≈220–235 px para el texto, y los cargos largos ocupan dos líneas. Está comprobado en el lienzo de opciones.
 - **Sin botones de acción:** el único enlace de contacto es el título «¿Hablamos?» de la estación final; no hay botón de LinkedIn en la página.
 
 ### D7. Metadatos de la página y «Sobre mí»
@@ -222,7 +221,7 @@ La formación complementaria no crea filas ni carriles, no cuenta en el titular 
 - **[El YAML admite colores de dominio arbitrarios]** Un color nuevo podría no tener contraste suficiente. → El texto del marcador elige oscuro o blanco según el contraste. El schema solo acepta hex, y el contraste del color se revisa al añadir un dominio.
 - **[El dibujo por filas es menos fiel que el PDF]** Las curvas del PDF se convierten en conectores rectos con codo. → Es el precio de no desalinearse. Se revisa en el navegador frente al PDF y al lienzo de opciones.
 - **[Detalle más alto que la pantalla en escritorio]** → El panel tiene `max-height` y scroll propio.
-- **[Rol sin dominio en foco (Carrefour España 2018)]** Puede parecer un fallo. → Es lo que dicen los datos confirmados. El detalle omite la fila.
+- **[Rol sin dominio en foco]** Hoy no ocurre, pero si un dominio futuro lo provocara, puede parecer un fallo. → El detalle omite la fila.
 - **[Textos pendientes en el lanzamiento]** → Es preferible a inventar. El autor decide en el apply si publica con «Pendiente».
 - **[Rama `feat/experience-skill-mapping`]** Solo tiene el andamiaje de un change, sin contenido. → Si se retoma, tiene que partir de la colección `experience` de este change.
 - **[Roles con mucha formación]** Carrefour 2008 acumula 14 elementos y El Corte Inglés 2019, 13 o más. → El bloque va plegado con más de tres elementos, y el panel de escritorio ya tiene `max-height` y scroll propio.
@@ -237,8 +236,7 @@ La formación complementaria no crea filas ni carriles, no cuenta en el titular 
 
 ## Open Questions
 
-- El nombre exacto del Máster: se publica como «Máster · UPM · 2010» hasta que el autor lo aporte en el YAML.
-- El título oficial de la Ingeniería: se toma «Ingeniería en Informática de Sistemas» del PDF del autor, salvo corrección.
+- Resuelto: el autor aportó el nombre del Máster («Máster en Dirección de Sistemas de Información y Comunicación») y el título «Ingeniería Técnica en Informática de Sistemas», ya en el YAML.
 - Los textos y etiquetas de cada parada, y la redacción final de la descripción de la página (D7).
 - El rol de los 17 elementos de formación complementaria con fecha ambigua (D9). Confirmado por el autor:
   - 2004: Programación en C y Java (Coritel) y Programación en J2EE y Oracle 9i (INEM), en `accenture-2004`.
@@ -247,4 +245,4 @@ La formación complementaria no crea filas ni carriles, no cuenta en el titular 
 
 ## Ilustración de cabecera
 
-La cabecera lleva de fondo una ilustración SVG generada e incrustada en el componente (sin archivo en `public/`, por lo que no aplica la regla de imágenes optimizadas): un haz de cinco líneas, una por dominio, asciende por una cuadrícula de puntos hacia un chip luminoso, con nueve estaciones sobre la línea. Es decorativa (`aria-hidden`), estática (sin animación, compatible con `prefers-reduced-motion`) y un degradado desde `--color-bg` mantiene el contraste AA del título, la introducción y la leyenda; en móvil el velo es uniforme.
+La cabecera lleva de fondo una ilustración SVG generada e incrustada en el componente (sin archivo en `public/`, por lo que no aplica la regla de imágenes optimizadas): un haz de cinco líneas (la ilustración conserva los colores de los cinco dominios anteriores y está pendiente de revisar en código para alinearla con las cuatro líneas actuales), asciende por una cuadrícula de puntos hacia un chip luminoso, con nueve estaciones sobre la línea. Es decorativa (`aria-hidden`), estática (sin animación, compatible con `prefers-reduced-motion`) y un degradado desde `--color-bg` mantiene el contraste AA del título, la introducción y la leyenda; en móvil el velo es uniforme.

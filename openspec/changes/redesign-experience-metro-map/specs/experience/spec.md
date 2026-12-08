@@ -49,7 +49,7 @@ El plano SHALL mostrar, en una única secuencia ordenada por fecha, las paradas 
 
 #### Scenario: Recorrido actual
 - **WHEN** se genera la página con los datos actuales
-- **THEN** las paradas aparecen en este orden: Ingeniería en Informática de Sistemas (UPM, 2004), Programador Senior (Accenture, 2004), Analista de Sistemas (Capgemini, 2006), Líder Técnico (Carrefour España, 2008), Máster (UPM, 2010), Arquitecto de Soluciones IT (Carrefour España, 2018), Arquitecto Cloud e Integración (El Corte Inglés, 2019), Responsable de Arquitectura Técnica (El Corte Inglés, 2023), Principal Architect (NFQ, feb. 2026) y Principal Architect (Knowmad Mood, ago. 2026)
+- **THEN** las paradas aparecen en este orden: Ingeniería Técnica en Informática de Sistemas (UPM, 2004), Programador Senior (Accenture, 2004), Analista de Sistemas (Capgemini, 2006), Líder Técnico (Carrefour España, 2008), Máster en Dirección de Sistemas de Información y Comunicación (UPM, 2010), Arquitecto de Soluciones IT (Carrefour España, 2018), Arquitecto Cloud e Integración (El Corte Inglés, 2019), Responsable del Área de Arquitectura Técnica (El Corte Inglés, 2023), Principal Architect (NFQ, feb. 2026) y Principal Architect (Knowmad Mood, ago. 2026)
 - **AND** la última es la estación final «¿Hablamos?»
 
 ### Requirement: Línea de formación
@@ -74,37 +74,36 @@ El titular SHALL mostrar «N años. M estaciones.». N MUST calcularse como el a
 - **THEN** el titular sigue diciendo «8 estaciones»
 
 ### Requirement: Duración de cada tramo
-Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años en otro caso. Una parada de formación intermedia MUST NOT partir el tramo. El tramo que sale de la estación actual MUST indicar «En curso».
+Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años redondeados en otro caso. La diferencia MUST calcularse en meses, tomando enero cuando un rol no tiene mes. Una parada de formación intermedia MUST NOT partir el tramo. El tramo que sale de la estación actual MUST indicar «En curso».
 
 #### Scenario: Tramos actuales
 - **WHEN** se genera la página con los datos actuales
-- **THEN** los tramos muestran, en orden, 2 años, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses y «En curso»
+- **THEN** los tramos muestran, en orden, 1 año, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses y «En curso»
 
 ### Requirement: Sector en la vía
-Cada tramo de la vía de la carrera SHALL indicar el sector del rol del que sale, con un tono neutro para consultoría y otro para cliente final. Una leyenda MUST explicar los tonos, y el detalle de cada rol MUST nombrar su sector en texto.
+Cada tramo de la vía de la carrera SHALL indicar el sector del rol del que sale, con el mismo color pero una textura distinta para consultoría y para cliente final, de modo que se distingan por la forma y no por el tono. Una leyenda MUST explicar las texturas, y el detalle de cada rol MUST nombrar su sector en texto.
 
 #### Scenario: Sectores actuales
 - **WHEN** se genera la página con los datos actuales
-- **THEN** los tramos que salen de Accenture, Capgemini, NFQ y Knowmad Mood tienen el tono de consultoría, y los que salen de Carrefour España y El Corte Inglés el de cliente final
+- **THEN** los tramos que salen de Accenture, Capgemini, NFQ y Knowmad Mood tienen la textura de consultoría (rayada), y los que salen de Carrefour España y El Corte Inglés la de cliente final (lisa)
 
 ### Requirement: Líneas de dominio y su periodo de foco
 El plano SHALL dibujar una línea por dominio, identificada por su abreviatura y su color, que empieza en el rol en el que el dominio pasa a ser foco del autor. Una leyenda MUST nombrar cada dominio. La abreviatura MUST mostrarse sobre la línea para no depender solo del color.
 
 #### Scenario: Dominios actuales
 - **WHEN** se genera la página con los datos actuales
-- **THEN** SC (Supply Chain) está en foco de Accenture 2004 a Carrefour España 2008
-- **AND** EC (eCommerce), de Carrefour España 2008 a Carrefour España 2018
-- **AND** CI (Cloud e Integración), de El Corte Inglés 2019 a El Corte Inglés 2023
-- **AND** GA (Gobierno de arquitectura), desde El Corte Inglés 2023 sin fin
-- **AND** IA (IA aplicada), desde NFQ feb. 2026 sin fin
+- **THEN** TE (Tecnología) está en foco desde Accenture 2004 sin fin
+- **AND** PE (Personas), desde Carrefour España 2008 sin fin
+- **AND** PR (Procesos), desde Carrefour España 2018 (Arquitecto de Soluciones IT) sin fin
+- **AND** IA (Inteligencia Artificial), desde El Corte Inglés 2023 sin fin
 
 ### Requirement: Estados de una línea de dominio
 Mientras el dominio está en foco, su línea SHALL dibujarse gruesa y con su color pleno. Cuando deja de estarlo, MUST continuar fina y apagada hasta la estación actual. Solo las líneas cuyo foco no ha terminado MUST continuar, discontinuas, hasta la estación final.
 
 #### Scenario: Haz en la estación actual
 - **WHEN** se genera la página con los datos actuales
-- **THEN** en la estación actual llegan SC, EC y CI finas y apagadas, y GA e IA gruesas
-- **AND** solo GA e IA continúan discontinuas hasta «¿Hablamos?»
+- **THEN** en la estación actual llegan TE, PR, PE e IA gruesas y con su color pleno
+- **AND** las cuatro continúan discontinuas hasta «¿Hablamos?»
 
 ### Requirement: Formación complementaria por rol
 Los cursos y certificaciones SHALL definirse en una lista propia del YAML (`training`), con título, emisor, tipo (certificación o curso), fecha (año y, opcionalmente, mes) y horas opcionales. Cada elemento MUST asignarse al rol cuyo periodo contiene su fecha: desde el inicio del rol hasta el inicio del siguiente, o sin fin si es el actual. La asignación MUST calcularse a partir de los datos, salvo que el elemento indique su rol con `role`.
@@ -165,7 +164,7 @@ El detalle de cada rol SHALL mostrar cargo, empresa, periodo, sector, los domini
 
 #### Scenario: Dominios derivados
 - **WHEN** se muestra el detalle del rol de NFQ
-- **THEN** sus dominios en foco son GA e IA, sin que se hayan escrito a mano en ese rol
+- **THEN** sus dominios en foco son TE, PR, PE e IA, sin que se hayan escrito a mano en ese rol
 
 #### Scenario: Rol sin texto
 - **WHEN** un rol no tiene texto en el YAML
@@ -189,9 +188,10 @@ La formación complementaria de un rol SHALL mostrarse en su detalle en un bloqu
 ### Requirement: Detalle de una parada de formación
 El detalle de cada parada de formación SHALL mostrar título, centro, fecha, tipo (titulación, certificación o curso), un texto breve y etiquetas. Si no hay texto, MUST mostrarse «Pendiente». Un dato que el autor no ha dado, como un nombre exacto, MUST NOT completarse.
 
-#### Scenario: Máster sin nombre exacto
-- **WHEN** el YAML recoge el Máster solo con su tipo, centro y año
-- **THEN** su detalle muestra «Máster», «UPM», «2010» y «Titulación», sin ningún nombre de programa añadido
+#### Scenario: Máster con el nombre aportado por el autor
+- **WHEN** el YAML recoge el Máster con el nombre que dio el autor, su centro y su año
+- **THEN** su detalle muestra «Máster en Dirección de Sistemas de Información y Comunicación», «UPM», «2010» y «Titulación»
+- **AND** no se añade ningún dato que el autor no haya dado
 
 ### Requirement: Contenido de los datos como texto plano
 Los textos de la trayectoria MUST mostrarse como texto plano. MUST NOT interpretarse como HTML ni ejecutar código.
