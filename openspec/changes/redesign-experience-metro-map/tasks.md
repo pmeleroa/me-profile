@@ -24,7 +24,7 @@
 - [x] 1.3 Implementar la función pura de D2. Verificar tras `npm run build` con `grep` sobre `dist/experience/index.html`:
   - el orden de las paradas: Ingeniería 2004, Accenture 2004, Capgemini, Carrefour 2008, Máster 2010, Carrefour 2018 y el resto;
   - el titular dice «22 años. 8 estaciones.»;
-  - las cotas salen en el orden 1 año, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses, «En curso», sin que el Máster parta el tramo de 10 años;
+  - las cotas salen en el orden 1 año y medio, 2 años y medio, 10 años, 1 año y medio, 4 años, 2 años y medio y 6 meses, sin cota en la estación actual y sin que el Máster parta el tramo de 10 años;
   - el detalle de `nfq-2026` lista TE, PR, PE e IA;
   - el de `carrefour-2018` no tiene fila de dominios.
   Hecho: `src/utils/experience.ts` (función pura `buildExperience`). En `dist/experience/index.html`: orden upm-ingenieria-2004, accenture-2004, capgemini-2006, carrefour-2008, upm-master-2010, carrefour-2018, el-corte-ingles-2019, el-corte-ingles-2023, nfq-2026, knowmad-mood-2026 y la estación final; titular «22 años. 8 estaciones.»; cotas 2 años, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses y «En curso» (el Máster no parte el tramo de 10 años); « el detalle de `nfq-2026` lista GA e IA y el de `carrefour-2018` no tiene fila de dominios.
@@ -114,7 +114,7 @@
 - [x] 5.3 Ejecutar `openspec validate redesign-experience-metro-map --strict` y contrastar cada escenario de `specs/experience/spec.md` con la tarea que lo verifica. Señalar los que queden cubiertos solo por construcción.
   Hecho: `openspec validate redesign-experience-metro-map --strict` es válido. Cruce de los 40 escenarios con la tarea que los verifica:
   - 1.1–1.4: fuente YAML, referencia rota, dos estaciones actuales, sin datos de relleno, nuevo rol y nueva parada de formación.
-  - 1.3 y 2.2: recorrido actual, tramos de formación, cifras, tramos (con los datos actuales: 1 año, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses y «En curso»; comprobado en `dist/`), sectores y estados de línea.
+  - 1.3 y 2.2: recorrido actual, tramos de formación, cifras, tramos (con los datos actuales: 1 año y medio, 2 años y medio, 10 años, 1 año y medio, 4 años, 2 años y medio y 6 meses, sin cota en la estación actual; comprobado en `dist/`), sectores y estados de línea.
   - 2.3, 2.3b y 2.5: iconos, detalle de rol y de formación (el Máster sale con el nombre del YAML y «UPM · 2010»), texto plano y estación actual marcada una sola vez.
   - 2.1: llamadas a la acción y contenido sin JavaScript. 3.1: ancla, ancla desconocida, estado inicial y teclado. 3.2, 3.3 y 3.6: panel, móvil, tablet y zona de toque. 3.5: resaltado. 5.1: anchos de verificación.
   - 4.2: «Sobre mí». 6.1–6.4: asignación, validación, no alteración del plano y bloque de formación (abierto con ≤3, plegado con más, ausente en Capgemini, Knowmad Mood y NFQ).
