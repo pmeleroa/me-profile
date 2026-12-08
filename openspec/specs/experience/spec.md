@@ -171,7 +171,7 @@ El detalle de cada rol SHALL mostrar cargo, empresa, periodo, sector, los domini
 - **THEN** su detalle muestra «Pendiente» donde iría el texto y no muestra ningún texto sustituto
 
 ### Requirement: Bloque «Formación en esta etapa»
-La formación complementaria de un rol SHALL mostrarse en su detalle en un bloque «Formación en esta etapa» que indique cuántos elementos tiene y los liste en orden cronológico, cada uno con título, emisor, fecha, tipo y, si las hay, horas. El bloque MUST ser un desplegable nativo del navegador: abierto si tiene tres elementos o menos, y plegado si tiene más.
+La formación complementaria de un rol SHALL mostrarse en su detalle en un bloque «Formación en esta etapa» que indique cuántos elementos tiene y los liste en orden cronológico, cada uno con título, emisor, fecha, tipo y, si las hay, horas. El bloque MUST ser un desplegable nativo del navegador, abierto por defecto sea cual sea el número de elementos; el visitante puede plegarlo.
 
 #### Scenario: Formación de un rol
 - **WHEN** se muestra el detalle de Responsable del Área de Arquitectura Técnica (El Corte Inglés, 2023)
@@ -179,7 +179,7 @@ La formación complementaria de un rol SHALL mostrarse en su detalle en un bloqu
 
 #### Scenario: Muchos elementos
 - **WHEN** un rol tiene más de tres elementos de formación complementaria
-- **THEN** el bloque aparece plegado, con el número de elementos en su título
+- **THEN** el bloque también aparece abierto, con el número de elementos en su título
 
 #### Scenario: Rol sin formación
 - **WHEN** un rol no tiene formación complementaria asignada
@@ -240,9 +240,9 @@ Sin JavaScript, la trayectoria SHALL estar disponible completa como lista ordena
 - **WHEN** el visitante abre `/experience` con JavaScript desactivado
 - **THEN** ve el titular, la leyenda, todas las paradas en orden con su detalle y las llamadas a la acción
 
-#### Scenario: Formación plegada sin JavaScript
-- **WHEN** el visitante abre `/experience` con JavaScript desactivado y despliega el bloque «Formación en esta etapa» de un rol
-- **THEN** el bloque se abre y muestra todos sus elementos, sin depender de ningún script
+#### Scenario: Formación sin JavaScript
+- **WHEN** el visitante abre `/experience` con JavaScript desactivado
+- **THEN** el bloque «Formación en esta etapa» de cada rol aparece abierto con todos sus elementos y se puede plegar y desplegar sin depender de ningún script
 
 ### Requirement: Accesibilidad del plano
 El dibujo del plano SHALL ser decorativo para tecnologías de asistencia, y la trayectoria MUST exponerse como lista ordenada en la que cada parada indica en texto si es de formación o un rol. El texto MUST cumplir el contraste WCAG 2.2 AA, y las paradas seleccionables MUST tener foco visible.

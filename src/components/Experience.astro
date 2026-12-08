@@ -127,7 +127,7 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
                   </ul>
                 )}
                 {row.training.length > 0 && (
-                  <details class="stop-training" open={row.training.length <= 3}>
+                  <details class="stop-training" open>
                     <summary>Formación en esta etapa ({row.training.length})</summary>
                     <ul>
                       {row.training.map((t) => (
