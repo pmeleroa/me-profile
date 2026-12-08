@@ -93,11 +93,11 @@ export function buildExperience(data: ExperienceData, now: Date = new Date()) {
   const currentRow = rowOfRole.get(currentRole.id)!;
   const firstRoleRow = rowIdxOfRoleOrder[0];
 
-  // Cotas: solo entre roles consecutivos; el tramo del rol actual es «En curso».
+  // Cotas: solo entre roles consecutivos; el rol actual no lleva cota (ya lo marca «Estoy aquí»).
   const cotas = new Map<string, { text: string; months: number }>();
   data.roles.forEach((r, i) => {
     const next = data.roles[i + 1];
-    cotas.set(r.id, next ? durationLabel(r.start, next.start) : { text: 'En curso', months: -1 });
+    if (next) cotas.set(r.id, durationLabel(r.start, next.start));
   });
   const longestMonths = Math.max(...[...cotas.values()].map((c) => c.months));
 

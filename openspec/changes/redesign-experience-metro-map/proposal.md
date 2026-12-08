@@ -27,7 +27,7 @@ Los datos viven en un recurso YAML, así que la página se mantiene editando con
 - **Vía de la carrera con dos texturas** según el sector, del mismo color: rayada para consultoría y lisa para cliente final.
 - **Detalle de cada parada,** de rol o de formación. Los textos que el autor no haya escrito se publican como «Pendiente».
 - **Formación complementaria dentro de los roles:** los cursos y certificaciones van en una lista propia del YAML (`training`). Cada uno se asigna, por su fecha, al rol en el que se hizo, y aparece en su detalle en un bloque plegable «Formación en esta etapa». No crea paradas ni alarga el plano. Si la fecha no basta para saber el rol, el autor lo indica.
-- **Interacción:** en escritorio, panel lateral fijo; en móvil, acordeón bajo cada parada. Se arranca en «Usted está aquí», se selecciona con puntero o teclado y cada parada tiene un ancla. Sin JavaScript, la página se ve completa como lista ordenada.
+- **Interacción:** en escritorio, panel lateral fijo; en móvil, acordeón bajo cada parada. Se arranca en «Estoy aquí», se selecciona con puntero o teclado y cada parada tiene un ancla. Sin JavaScript, la página se ve completa como lista ordenada.
 - **Llamada a la acción:** la estación «¿Hablamos?» enlaza a `/contacto` desde su título, sin botones grandes.
 - **Coherencia con «Sobre mí»:** pasa de «cerca de veinte años» a «más de veinte años» en `src/data/about.ts`.
 - **Fuera de alcance:**

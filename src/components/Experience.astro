@@ -105,7 +105,7 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
                   <svg class="stop-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v6h5a1 1 0 0 1 1 1v9h-2v-8h-4v8H4Zm3-14v2h2V7H7Zm0 4v2h2v-2H7Zm0 4v2h2v-2H7Zm4-8v2h1V7h-1Zm0 4v2h1v-2h-1Zm0 4v2h1v-2h-1Z"/></svg>
                 )}{row.org} · {row.dateLabel}
               </p>
-              {row.current && <span class="here">Usted está aquí</span>}
+              {row.current && <span class="here">Estoy aquí</span>}
 
               <div class="stop-detail" id={`detail-${row.id}`}>
                 <p class="stop-kind">{row.kindLabel}</p>
@@ -142,7 +142,7 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
               </div>
 
               {row.duration && (
-                <p class={`stop-span${row.longest ? ' stop-span--long' : ''}${row.current ? ' stop-span--now' : ''}`}>
+                <p class={`stop-span${row.longest ? ' stop-span--long' : ''}`}>
                   <span class="visually-hidden">Duración: </span>{row.duration}
                 </p>
               )}
@@ -343,7 +343,6 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
   .tr-meta { font: 500 0.6875rem/1.4 var(--font-mono); color: var(--soft); }
   .stop-span { margin: 0.5rem 0 0; font: 500 0.6875rem/1.4 var(--font-mono); text-transform: uppercase; color: var(--soft); white-space: nowrap; }
   .stop-span--long { color: #fff; font-weight: 700; }
-  .stop-span--now { color: var(--color-accent-light); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 480px) { .exp { --lane: 18px; } }

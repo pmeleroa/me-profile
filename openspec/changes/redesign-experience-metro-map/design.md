@@ -111,7 +111,7 @@ Una función pura calcula a partir del documento:
 
 - **Filas:** une `formation` y `roles` y las ordena por fecha (año, y mes si lo hay). Si hay empate, la formación va primero. Así quedan Ingeniería 2004 antes de Accenture 2004 y el Máster 2010 entre Carrefour 2008 y Carrefour 2018.
 - **Titular:** años = año en curso del build menos el año del primer rol; estaciones = número de roles.
-- **Cotas, solo entre roles consecutivos:** la diferencia se calcula siempre en meses, tomando enero cuando un rol no tiene mes; menos de 12 meses se escribe en meses y desde 12 se redondea al medio año más cercano («1 año y medio»). El tramo que sale del rol `current` es «En curso». La cota más larga va en negrita, como el «10 AÑOS» del PDF. Una fila de formación intermedia no parte el tramo: la cota va en la fila del rol del que sale.
+- **Cotas, solo entre roles consecutivos:** la diferencia se calcula siempre en meses, tomando enero cuando un rol no tiene mes; menos de 12 meses se escribe en meses y desde 12 se redondea al medio año más cercano («1 año y medio»). El rol `current` no lleva cota: ya lo marca «Estoy aquí». La cota más larga va en negrita, como el «10 AÑOS» del PDF. Una fila de formación intermedia no parte el tramo: la cota va en la fila del rol del que sale.
 - **Por rol:** los dominios en foco (`idx(from) <= idx(rol) < idx(until)`, contando solo roles) y su formación complementaria (D9), en orden cronológico.
 - **Estado de cada carril en cada fila:** `off`, `focus`, `baggage` o `service`.
 

@@ -74,11 +74,11 @@ El titular SHALL mostrar «N años. M estaciones.». N MUST calcularse como el a
 - **THEN** el titular sigue diciendo «8 estaciones»
 
 ### Requirement: Duración de cada tramo
-Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años redondeados al medio año más cercano en otro caso (por ejemplo, «1 año y medio»). La diferencia MUST calcularse en meses, tomando enero cuando un rol no tiene mes. Una parada de formación intermedia MUST NOT partir el tramo. El tramo que sale de la estación actual MUST indicar «En curso».
+Bajo cada tramo de la carrera entre dos roles consecutivos, el plano SHALL mostrar su duración calculada: en meses si dura menos de un año, en años redondeados al medio año más cercano en otro caso (por ejemplo, «1 año y medio»). La diferencia MUST calcularse en meses, tomando enero cuando un rol no tiene mes. Una parada de formación intermedia MUST NOT partir el tramo. La estación actual MUST NOT mostrar duración: ya la marca «Estoy aquí».
 
 #### Scenario: Tramos actuales
 - **WHEN** se genera la página con los datos actuales
-- **THEN** los tramos muestran, en orden, 1 año, 2 años, 10 años, 1 año, 4 años, 3 años, 6 meses y «En curso»
+- **THEN** los tramos muestran, en orden, 1 año y medio, 2 años y medio, 10 años, 1 año y medio, 4 años, 2 años y medio y 6 meses, y la estación actual no muestra duración
 
 ### Requirement: Sector en la vía
 Cada tramo de la vía de la carrera SHALL indicar el sector del rol del que sale, con el mismo color pero una textura distinta para consultoría y para cliente final, de modo que se distingan por la forma y no por el tono. Una leyenda MUST explicar las texturas, y el detalle de cada rol MUST nombrar su sector en texto.
@@ -138,11 +138,11 @@ La formación complementaria MUST NOT crear paradas ni filas en el plano, ni cam
 - **THEN** el plano tiene las mismas filas y el titular sigue diciendo «8 estaciones»
 
 ### Requirement: Estación actual
-La estación del rol en curso SHALL marcarse visualmente con «Usted está aquí» y MUST exponerse a tecnologías de asistencia como el paso actual del recorrido.
+La estación del rol en curso SHALL marcarse visualmente con «Estoy aquí» y MUST exponerse a tecnologías de asistencia como el paso actual del recorrido.
 
 #### Scenario: Estación actual marcada
 - **WHEN** se genera la página con los datos actuales
-- **THEN** la estación de Knowmad Mood muestra «Usted está aquí» y es la única marcada como paso actual
+- **THEN** la estación de Knowmad Mood muestra «Estoy aquí» y es la única marcada como paso actual
 
 ### Requirement: Estación final
 La estación final SHALL titularse con el texto del YAML y nombrar lo que sigue en servicio, derivado de los datos: los dominios cuyo foco no ha terminado.
