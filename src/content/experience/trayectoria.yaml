@@ -2,9 +2,9 @@
 # El YAML describe contenido; el estilo (grosores, tonos de vía, estados) lo decide el componente.
 # Cifras del titular, cotas y dominios de cada rol se calculan: no se escriben aquí.
 # `text` vacío o ausente se publica como «Pendiente». Texto plano, sin HTML.
-label: Mi "journey" por la tecnología
-headline: Un único destino.
-intro: Cada estación es un rol. Cada línea de color, un dominio que recogí por el camino y que sigue viajando conmigo.
+label: Mi recorrido, estación a estación
+headline: Dos lados de la mesa.
+intro: Empecé en consultoría, pasé 18 años del lado del cliente y he vuelto. Ahora me siento a la mesa sabiendo cómo se ve desde la otra silla. Cada estación es un rol; cada color, una línea a la que me subí y de la que no me he bajado.
 
 # texture: rayada | lisa (el componente decide cómo se dibuja la vía)
 sectors:
