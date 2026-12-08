@@ -148,3 +148,10 @@ training:
   - { title: "Apache Flink: A Real Time & Hands-On course on Flink", org: "Udemy", kind: certificacion, date: { year: 2023, month: 2 } }
   - { title: "Kraken Hunter (CNAPP, DevSecOps)", org: "Sysdig", kind: certificacion, date: { year: 2024, month: 1 } }
   - { title: "TL500: DevOps Culture and Practice Enablement", org: "Red Hat", kind: certificacion, date: { year: 2025, month: 7 } }
+  - { title: "Introducción a Model Context Protocol", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Model Context Protocol: Temas avanzados", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Introducción a las Agent Skills", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Introducción a los subagentes", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Capacidades y limitaciones de la IA", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Claude Code 101", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Claude Code en acción", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
