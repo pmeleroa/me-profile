@@ -1,0 +1,164 @@
+# Trayectoria profesional: fuente única de /experience.
+# El YAML describe contenido; el estilo (grosores, tonos de vía, estados) lo decide el componente.
+# Cifras del titular, cotas y dominios de cada rol se calculan: no se escriben aquí.
+# `text` vacío o ausente se publica como «Pendiente». Texto plano, sin HTML.
+# Para varios párrafos, usa un bloque `|-` y sepáralos con una línea en blanco.
+label: Mi recorrido, estación a estación
+headline: Dos lados de la mesa.
+intro: Empecé en consultoría, pasé 18 años del lado del cliente y he vuelto. Ahora me siento a la mesa sabiendo cómo se ve desde la otra silla. Cada estación es un rol; cada color, una línea a la que me subí y de la que no me he bajado.
+
+# texture: rayada | lisa (el componente decide cómo se dibuja la vía)
+sectors:
+  - { id: consultoria, label: Consultoría, texture: rayada }
+  - { id: cliente, label: Cliente final, texture: lisa }
+
+# Un dominio está en foco desde el rol `from` hasta el rol anterior a `until` (sin `until`: sigue activo).
+# Las líneas son las cuatro del site (tecnología, procesos y personas, con la IA amplificándolos):
+# mismos nombres y colores que las categorías de skills (src/data/skills.ts, skillCategories).
+# Ninguna lleva `until`: se suman por el camino y las cuatro convergen en «¿Hablamos?».
+domains:
+  - { id: TE, name: Tecnología, color: "#61DAFB", from: accenture-2004 }
+  - { id: PR, name: Procesos, color: "#F6AD55", from: carrefour-2018 }
+  - { id: PE, name: Personas, color: "#FC8181", from: carrefour-2008 }
+  - { id: IA, name: Inteligencia artificial, color: "#A78BFA", from: el-corte-ingles-2023 }
+
+# Años de las dos titulaciones: el CV no los da; se mantienen los del YAML actual.
+formation:
+  - id: upm-ingenieria-2004
+    kind: titulacion
+    title: Ingeniería Técnica en Informática de Sistemas
+    org: UPM
+    date: { year: 2004 }
+    text: "Empezó con una extraescolar de BASIC en el colegio y con la manía de querer saber cómo funcionan las cosas por dentro. La carrera le dio método a esa curiosidad. Aún no la había terminado cuando ya programaba en Accenture: ahí nace la línea de Tecnología."
+  - id: upm-master-2010
+    kind: titulacion
+    title: Máster en Dirección de Sistemas de Información y Comunicación
+    org: UPM
+    date: { year: 2010 }
+    text: "Lo cursé los fines de semana, mientras lideraba equipos en Carrefour. Sabía construir; me faltaba el lenguaje del negocio para decidir qué construir y defender por qué. Me traje tres ideas que sigo usando: alinear la tecnología con el negocio, gobernarla y acompañar el cambio. Donde más me sirvió fue en el comité de arquitectura de 2018: ahí nace la línea de Procesos."
+
+roles:
+  - id: accenture-2004
+    title: Programador Senior
+    org: Accenture
+    start: { year: 2004, month: 9 }
+    sector: consultoria
+    text: "Mi primer cliente fue Carrefour. Desarrollaba software para su logística: la cadena de suministro de un gran distribuidor, vista desde el código. Aún no lo sabía, pero acababa de sentarme a la mesa en la que pasaría los siguientes catorce años, primero en un lado y luego en el otro."
+    tags: [Desarrollo de software, Logística, Retail]
+  - id: capgemini-2006
+    title: Analista de Sistemas
+    org: Capgemini
+    start: { year: 2006 }
+    sector: consultoria
+    text: "Cambié de consultora, pero no de cliente: el proyecto de Carrefour me trajo con él. Pasé del código al análisis, manteniendo sistemas de Supply Chain que no podían pararse, porque detrás de cada incidencia había almacenes y tiendas esperando. Y aprendí a coordinar desarrollo, operaciones y cliente al mismo tiempo."
+    tags: [Análisis de sistemas, Supply Chain, Sistemas críticos]
+  - id: carrefour-2008
+    title: Líder Técnico
+    org: Carrefour España
+    start: { year: 2008, month: 5 }
+    sector: cliente
+    text: "Tras cuatro años como proveedor, el cliente me fichó. En diez años pasé de liderar iniciativas de Supply Chain, eCommerce y operaciones a definir la arquitectura del BackOffice, coordinando equipo propio y factorías. Automaticé los despliegues para entregar más rápido y más a menudo, e implanté ITSM y métricas. Al final volví a estudiar código para no llegar a arquitecto con la técnica oxidada. Me llevé dos reglas: sin medir no hay mejora, y la factoría también es equipo."
+    tags: [Liderazgo técnico, eCommerce, Factorías de software, Automatización de despliegues, ITSM]
+  - id: carrefour-2018
+    title: Arquitecto de Soluciones IT
+    org: Carrefour España
+    start: { year: 2018, month: 4 }
+    sector: cliente
+    text: "Entré en el comité técnico que decidía la arquitectura de la compañía. Definí referencias orientadas a eventos y centradas en el dato, y capacidades comunes de CI/CD para todos los equipos. Y diseñé y llevé a producción la trazabilidad de frescos sobre Hyperledger Fabric: una de las primeras blockchain en producción del retail español."
+    tags: [Comité de arquitectura, Event-driven, CI/CD, Blockchain]
+  - id: el-corte-ingles-2019
+    title: Arquitecto Cloud e Integración
+    org: El Corte Inglés
+    start: { year: 2019, month: 9 }
+    sector: cliente
+    text: "Me buscaron para construir desde cero la base cloud y de integración, sobre Azure y Google Cloud. Dejé en marcha dos plataformas que no existían: la de contenedores, sobre OpenShift, y la de eventos, con Kafka como columna entre sistemas. Sobre ellas llegó la analítica en tiempo real. Aprendí que una plataforma es un producto: si los equipos no la quieren usar, da igual lo buena que sea."
+    tags: [Multicloud, OpenShift, Kafka, Integración, Tiempo real]
+  - id: el-corte-ingles-2023
+    title: Responsable del Área de Arquitectura Técnica
+    org: El Corte Inglés
+    start: { year: 2023, month: 6 }
+    sector: cliente
+    text: "Con un equipo de unas 15 personas, convertí DevOps en Platform Engineering: GitHub Enterprise y Actions como base del ciclo de vida, y un portal interno para más de 1.000 desarrolladores. Crear un entorno dejó de pedir un ticket, y la seguridad y la calidad pasaron a ir dentro del flujo, no como peaje. Aquí entró la IA generativa: asistentes de código, IA en el pipeline y gobierno para usarla con seguridad. Me llevé una regla: el camino fácil tiene que ser el correcto."
+    tags: [Platform Engineering, GitHub Actions, Developer Experience, Portal interno, IA generativa]
+  - id: nfq-2026
+    title: Principal Architect
+    org: NFQ
+    start: { year: 2026, month: 2 }
+    sector: consultoria
+    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Definí estrategias de arquitectura empresarial y acompañé a una aseguradora en su modernización: estandaricé y modernicé sus marcos de arquitectura y de gobierno, con buena parte del proceso apoyado en IA. Fue una etapa corta: veía limitado el foco en IA que buscaba."
+    tags: [Arquitectura empresarial, Gobierno de arquitectura, Modernización, Arquitectura asistida por IA]
+  - id: knowmad-mood-2026
+    title: Principal Architect · AI‑Native Engineering  # guion no separable (U+2011): «AI-Native» no se parte
+    org: Knowmad Mood
+    start: { year: 2026, month: 8 }
+    sector: consultoria
+    current: true
+    text: |-
+      En Knowmad Mood acompaño a clientes a incorporar la IA en el ciclo de vida del software, con una propuesta que va de la estrategia a los equipos: diagnóstico, plataforma de IA corporativa, agentes de código y formación. Diseño las propuestas, trabajo dentro de los proyectos y formo al equipo.
+
+      Según su madurez, muchas organizaciones oscilan entre dos extremos: generar código sin especificación ni trazabilidad, o prohibir la IA por regulación, datos sensibles o soberanía. Mi trabajo está en medio: especificar antes de generar, medir si de verdad mejora y conseguir que el camino fácil sea el correcto.
+
+      Es la estación donde convergen las cuatro líneas de este plano: la IA como foco principal, sin perder de vista la tecnología, definiendo y transformando procesos, y siempre colaborando con quienes hacen el trabajo. Con una convicción: la IA amplifica a las personas, no las sustituye.
+    tags: [IA en el SDLC, Spec-Driven Development, Agentes de código, Evaluación de IA, Gobierno de la IA]
+
+final:
+  title: ¿Hablamos?
+  cta: { label: Escríbeme, href: /contacto }
+
+# Formación complementaria (cursos y certificaciones): el rol se calcula por fecha.
+# `role` solo donde el año cruza un cambio de rol. Fuente: LinkedIn y CV.
+training:
+  - { title: "Programación en C y Java", org: "Coritel", kind: curso, date: { year: 2004 }, hours: 250, role: accenture-2004 }
+  - { title: "Programación en J2EE y Oracle 9i", org: "INEM", kind: curso, date: { year: 2004 }, hours: 250, role: accenture-2004 }
+  - { title: "ITIL V3 Foundation", org: "EXIN", kind: certificacion, date: { year: 2013 }, hours: 24 }
+  - { title: "Administración y desarrollo sobre Oracle 11g", org: "Carrefour", kind: curso, date: { year: 2014 }, hours: 40 }
+  - { title: "Intro to AJAX (ud110)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 60 }
+  - { title: "Intro to HTML & CSS (ud304)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 40 }
+  - { title: "Intro to jQuery (ud245)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 60 }
+  - { title: "JavaScript Basics (ud804)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 40 }
+  - { title: "JavaScript Design Patterns (ud989)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 40 }
+  - { title: "Responsive Web Design Fundamentals (ud893)", org: "Udacity", kind: curso, date: { year: 2016 }, hours: 50 }
+  - { title: "Big Data Foundations: Level 2", org: "IBM (Big Data Academy)", kind: curso, date: { year: 2017 }, hours: 80 }
+  - { title: "MongoDB Basics", org: "MongoDB University", kind: curso, date: { year: 2017 }, hours: 40 }
+  - { title: "Angular: de cero a experto creando aplicaciones (Angular 5+)", org: "Udemy", kind: curso, date: { year: 2017 }, hours: 40 }
+  - { title: "Spring Framework 5: creando web app de cero a experto", org: "Udemy", kind: curso, date: { year: 2017 }, hours: 80 }
+  - { title: "Scalable Microservices with Kubernetes (ud615)", org: "Udacity", kind: curso, date: { year: 2017 }, hours: 50 }
+  - { title: "Introduction to DevOps (ud611)", org: "Udacity", kind: curso, date: { year: 2017 }, hours: 40 }
+  - { title: "Architecting with Google Cloud Platform: Infrastructure", org: "Google", kind: curso, date: { year: 2018 }, hours: 24, role: carrefour-2018 }
+  - { title: "Google Cloud Fundamentals", org: "Google", kind: curso, date: { year: 2018 }, hours: 8, role: carrefour-2018 }
+  - { title: "Arquitecturas de microservicios con Spring", org: "Vector Academy", kind: curso, date: { year: 2018 }, hours: 40, role: carrefour-2018 }
+  - { title: "OpenShift Development I: Containerizing Applications", org: "Red Hat", kind: curso, date: { year: 2018 }, hours: 24, role: carrefour-2018 }
+  - { title: "Blockchain for Business: An Introduction to Hyperledger Technologies", org: "Coursera", kind: curso, date: { year: 2018 }, hours: 80, role: carrefour-2018 }
+  - { title: "IBM Blockchain Foundation for Developers", org: "Coursera", kind: curso, date: { year: 2018 }, hours: 50, role: carrefour-2018 }
+  - { title: "Agilidad y Lean: gestionando los proyectos y negocios del s. XXI (7.ª ed.)", org: "URJC", kind: curso, date: { year: 2018 }, hours: 50, role: carrefour-2018 }
+  - { title: "Cloud Computing", org: "EOI", kind: curso, date: { year: 2018 }, hours: 40, role: carrefour-2018 }
+  - { title: "Neo4j Basics (Introduction)", org: "Neo4j", kind: curso, date: { year: 2019 }, hours: 8, role: el-corte-ingles-2019 }
+  - { title: "Neo4j Administration", org: "Neo4j", kind: curso, date: { year: 2019 }, hours: 8, role: el-corte-ingles-2019 }
+  - { title: "Data Science with Neo4j", org: "Neo4j", kind: curso, date: { year: 2019 }, hours: 16, role: el-corte-ingles-2019 }
+  - { title: "Apache Kafka", org: "LinkedIn Learning", kind: curso, date: { year: 2019 }, hours: 8, role: carrefour-2018 }
+  - { title: "Reactive Architecture Foundations", org: "Lightbend", kind: curso, date: { year: 2019 }, hours: 8, role: carrefour-2018 }
+  - { title: "Principles of Reactive Architecture", org: "Lightbend", kind: curso, date: { year: 2019 }, hours: 16, role: carrefour-2018 }
+  - { title: "Reactive Architecture: Advanced", org: "Lightbend", kind: curso, date: { year: 2019 }, hours: 16, role: carrefour-2018 }
+  - { title: "Confluent Fundamentals for Apache Kafka", org: "Confluent", kind: curso, date: { year: 2020 }, hours: 8 }
+  - { title: "Elastic Stack 7: Beats, Logstash, Elasticsearch, Kibana (ELK)", org: "Udemy", kind: curso, date: { year: 2020 }, hours: 17 }
+  - { title: "Helm 3: despliega aplicaciones en Kubernetes", org: "Udemy", kind: curso, date: { year: 2020 }, hours: 5 }
+  - { title: "Monitoring and Alerting with Prometheus", org: "Udemy", kind: curso, date: { year: 2020 }, hours: 4 }
+  - { title: "Building Resilient Microservices with Istio and Red Hat OpenShift Service Mesh", org: "Red Hat", kind: curso, date: { year: 2021 }, hours: 32 }
+  - { title: "Confluent Developer Skills for Building Apache Kafka", org: "Confluent", kind: certificacion, date: { year: 2021, month: 6 }, hours: 24 }
+  - { title: "Machine Learning aplicado usando Python", org: "Coremsa Formación", kind: certificacion, date: { year: 2022, month: 5 } }
+  - { title: "Jenkins, de cero a experto", org: "Udemy", kind: certificacion, date: { year: 2022, month: 5 } }
+  - { title: "Apache Kafka Series: Kafka Streams for Data Processing", org: "Udemy", kind: certificacion, date: { year: 2022, month: 5 } }
+  - { title: "Arquitecturas Big Data", org: "Coremsa Formación", kind: certificacion, date: { year: 2022, month: 8 } }
+  - { title: "GitOps at Scale (ArgoCD)", org: "Codefresh", kind: certificacion, date: { year: 2022, month: 12 } }
+  - { title: "GitOps Fundamentals (ArgoCD)", org: "Codefresh", kind: certificacion, date: { year: 2022, month: 12 } }
+  - { title: "Apache Flink: A Real Time & Hands-On course on Flink", org: "Udemy", kind: certificacion, date: { year: 2023, month: 2 } }
+  - { title: "Kraken Hunter (CNAPP, DevSecOps)", org: "Sysdig", kind: certificacion, date: { year: 2024, month: 1 } }
+  - { title: "TL500: DevOps Culture and Practice Enablement", org: "Red Hat", kind: certificacion, date: { year: 2025, month: 7 } }
+  - { title: "Introducción a Model Context Protocol", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Model Context Protocol: Temas avanzados", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Introducción a las Agent Skills", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Introducción a los subagentes", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Capacidades y limitaciones de la IA", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Claude Code 101", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "Claude Code en acción", org: "Anthropic Academy", kind: curso, date: { year: 2026 }, role: nfq-2026 }
+  - { title: "OWASP Top 10 for Large Language Model Applications", org: "Knowmad Mood", kind: curso, date: { year: 2026 }, hours: 16, role: knowmad-mood-2026 }

@@ -33,7 +33,7 @@ export const skillCategories: SkillCategory[] = [
   { id: 'tecnologia', label: 'Tecnología', image: 'skills/categories/tecnologia.svg', color: '#61DAFB' },
   { id: 'procesos', label: 'Procesos', image: 'skills/categories/procesos.svg', color: '#F6AD55' },
   { id: 'personas', label: 'Personas', image: 'skills/categories/personas.svg', color: '#FC8181' },
-  { id: 'ia', label: 'Inteligencia Artificial', image: 'skills/categories/ia.svg', color: '#A78BFA' },
+  { id: 'ia', label: 'Inteligencia artificial', image: 'skills/categories/ia.svg', color: '#A78BFA' },
 ];
 
 const simpleIcon = (slug: string) => `https://cdn.simpleicons.org/${slug}?viewbox=auto`;

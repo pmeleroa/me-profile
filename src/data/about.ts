@@ -6,7 +6,7 @@ export const about = {
       id: "who-i-am",
       heading: "👤 <span>| Quién soy</span>",
       paragraphs: [
-        `Soy ingeniero informático con cerca de veinte años de experiencia trabajando en la <strong>intersección entre arquitectura de software, plataformas de ingeniería y prácticas DevOps</strong>. A lo largo de mi carrera he participado en la construcción de sistemas, la definición de arquitecturas y el diseño de plataformas que permiten a los equipos <strong>desarrollar y operar software de forma eficiente</strong>.`,
+        `Soy ingeniero informático con más de veinte años de experiencia trabajando en la <strong>intersección entre arquitectura de software, plataformas de ingeniería y prácticas DevOps</strong>. A lo largo de mi carrera he participado en la construcción de sistemas, la definición de arquitecturas y el diseño de plataformas que permiten a los equipos <strong>desarrollar y operar software de forma eficiente</strong>.`,
         `Me interesa especialmente <strong>entender cómo las organizaciones construyen tecnología que realmente funciona</strong>, no solo desde el punto de vista técnico, sino también desde la perspectiva de los procesos y de las personas que la hacen posible.`,
       ],
     },
