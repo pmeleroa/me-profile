@@ -32,7 +32,7 @@ El meta de un bloque (` ```text copy `) lo ve Shiki en build, pero no llega al H
 Es elegible todo bloque cuyo lenguaje no sea `text` ni `txt`, más los que lleven `data-copy`. Con una lista de inclusión, un lenguaje nuevo (`yaml`, `sql`) se quedaría sin botón en silencio. Con la de exclusión lo tiene sin tocar nada. El lenguaje se lee del atributo `data-language` del `pre`.
 
 ### D4. Contenedor propio para el botón, no un hijo del `pre`
-El `pre` hace scroll horizontal; un botón posicionado dentro se desplazaría con el contenido. El script envuelve cada `pre` elegible en un contenedor con `position: relative` y coloca el botón en la esquina superior derecha del contenedor. Siempre visible, sin depender de `:hover` (en táctil no existe).
+El `pre` hace scroll horizontal; un botón posicionado dentro se desplazaría con el contenido. El script envuelve cada `pre` elegible en un contenedor con `position: relative` y coloca el botón en la esquina superior derecha del contenedor. Siempre visible, sin depender de `:hover` (en táctil no existe). En los bloques de varias líneas el `pre` reserva una franja superior (`padding-top`) para que el botón no pise ninguna línea: sin ella, la comprobación con rangos de texto detectó código bajo el botón en 4 de 8 bloques de un post.
 
 ### D5. Texto copiado con `textContent` del `code`
 Se copia `code.textContent`, que es el texto del bloque sin las etiquetas de resaltado y respeta saltos de línea y sangrías. No se transforma nada. El caso del prefijo `$ ` se resuelve en el contenido: los 4 comandos afectados pasan a `bash` y pierden el prefijo (ver tareas).
