@@ -116,7 +116,11 @@ const segClass = (s: { kind: string; texture?: string } | null) => (s ? `seg seg
                     ))}
                   </ul>
                 )}
-                {row.text ? <p class="stop-text">{row.text}</p> : <p class="stop-text stop-text--pending">Pendiente</p>}
+                {row.text ? (
+                  row.text.split(/\n\s*\n/).map((para) => <p class="stop-text">{para.trim()}</p>)
+                ) : (
+                  <p class="stop-text stop-text--pending">Pendiente</p>
+                )}
                 {row.tags.length > 0 && (
                   <ul class="stop-tags" aria-label="Etiquetas">
                     {row.tags.map((t) => <li>{t}</li>)}

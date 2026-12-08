@@ -70,7 +70,7 @@ final:
   cta: { label: Escríbeme, href: /contacto }
 ```
 
-Campos comunes de las paradas: `text?` (texto plano; vacío significa «Pendiente») y `tags?` (lista de cadenas).
+Campos comunes de las paradas: `text?` (texto plano; una línea en blanco separa párrafos; vacío significa «Pendiente») y `tags?` (lista de cadenas).
 
 Ids (anclas):
 

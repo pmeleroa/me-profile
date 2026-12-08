@@ -2,6 +2,7 @@
 # El YAML describe contenido; el estilo (grosores, tonos de vía, estados) lo decide el componente.
 # Cifras del titular, cotas y dominios de cada rol se calculan: no se escriben aquí.
 # `text` vacío o ausente se publica como «Pendiente». Texto plano, sin HTML.
+# Para varios párrafos, usa un bloque `|-` y sepáralos con una línea en blanco.
 label: Mi recorrido, estación a estación
 headline: Dos lados de la mesa.
 intro: Empecé en consultoría, pasé 18 años del lado del cliente y he vuelto. Ahora me siento a la mesa sabiendo cómo se ve desde la otra silla. Cada estación es un rol; cada color, una línea a la que me subí y de la que no me he bajado.
@@ -92,8 +93,11 @@ roles:
     start: { year: 2026, month: 8 }
     sector: consultoria
     current: true
-    text: Ayudo a organizaciones a incorporar IA en el ciclo de vida del software, desde cómo se especifica lo que hay que construir hasta cómo se distribuye y se protege lo que se construye. Con una convicción, la IA amplifica a las personas, no las sustituye.
-    tags: [IA en el SDLC, Agentes, Plataforma de IA]
+    text: |-
+      En Knowmad Mood acompaño a clientes a incorporar la IA en el ciclo de vida del software, con una propuesta que va de la estrategia a los equipos: diagnóstico, plataforma de IA corporativa, agentes de código y formación. Diseño las propuestas, trabajo dentro de los proyectos y formo al equipo.
+
+      Según su madurez, muchas organizaciones oscilan entre dos extremos: generar código sin especificación ni trazabilidad, o prohibir la IA por regulación, datos sensibles o soberanía. Mi trabajo está en medio: especificar antes de generar, medir si de verdad mejora y conseguir que el camino fácil sea el correcto. Con una convicción: la IA amplifica a las personas, no las sustituye.
+    tags: [IA en el SDLC, Spec-Driven Development, Agentes de código, Evaluación de IA, Gobierno de la IA]
 
 final:
   title: ¿Hablamos?
