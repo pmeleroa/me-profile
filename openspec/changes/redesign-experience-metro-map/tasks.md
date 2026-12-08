@@ -65,7 +65,8 @@
   Hecho: detalle de rol y de formación con las partes vacías omitidas. En `dist/experience/index.html` hay 10 «Pendiente» para 10 paradas sin texto; el Máster sale como «Formación · Titulación» con «UPM · 2010» y sin nombre de programa. Con `text: "<strong>x</strong>"` en el YAML el build lo escapa (`&lt;strong&gt;`) y no queda ningún `<strong>` real; cambio deshecho.
 - [x] 2.3b Añadir el icono de tipo (birrete para formación, edificio para empresa) junto a la organización de cada parada, decorativo y con `aria-hidden`.
   Hecho: SVG en línea en `Experience.astro`, 10 iconos: 8 edificios (roles) y 2 birretes (formación) según los datos actuales; sin archivos nuevos.
-- [ ] 2.4 Incorporar al YAML los textos, las etiquetas y, si lo aporta, el nombre del Máster que dé el autor, como texto plano. Registrar aquí qué paradas quedan en «Pendiente» y la decisión explícita del autor de publicar con ellas o esperar.
+- [x] 2.4 Incorporar al YAML los textos, las etiquetas y, si lo aporta, el nombre del Máster que dé el autor, como texto plano. Registrar aquí qué paradas quedan en «Pendiente» y la decisión explícita del autor de publicar con ellas o esperar.
+  Hecho: los textos y etiquetas de las 10 paradas están en el YAML como texto plano y el Máster lleva su nombre («Máster en Dirección de Sistemas de Información y Comunicación»). Ninguna parada queda en «Pendiente» (0 en `dist/experience/index.html`). Decisión del autor (2026-12-08): publicar con los textos actuales.
 - [x] 2.5 Marcado accesible:
   - carriles con `aria-hidden`;
   - el tipo de cada parada en texto;
@@ -99,7 +100,8 @@
 
 ## 4. Activación, metadatos y «Sobre mí»
 
-- [ ] 4.1 Activar `sections.experience` y actualizar la descripción de `pageSections.experience` (D7), con la redacción confirmada por el autor y registrada aquí. Verificar en la home y en un post que la cabecera y el footer enlazan «Experiencia» a `/experience` y que el enlace responde (Q07). Comprobar también el `<meta name="description">` de `/experience`.
+- [x] 4.1 Activar `sections.experience` y actualizar la descripción de `pageSections.experience` (D7), con la redacción confirmada por el autor y registrada aquí. Verificar en la home y en un post que la cabecera y el footer enlazan «Experiencia» a `/experience` y que el enlace responde (Q07). Comprobar también el `<meta name="description">` de `/experience`.
+  Hecho: `sections.experience` es `true`. Decisión del autor (2026-12-08): la descripción de `pageSections.experience` se queda como está («Mi historia profesional: arquitectura de software, plataformas de ingeniería, DevOps y liderazgo técnico.»). En `dist/`, la home, un post (`ai-routing-y-soberania-tecnologica`) y `/experience` enlazan «Experiencia» a `/experience` desde la cabecera y el footer (2 enlaces cada una) y el `<meta name="description">` de `/experience` coincide con esa descripción.
 - [x] 4.2 En `src/data/about.ts`, cambiar «cerca de veinte años» por «más de veinte años». Verificar con `grep -rn "cerca de veinte" src` (sin resultados) y viendo «Sobre mí» en la home.
   Hecho: `about.ts` dice «más de veinte años»; `grep -rn "cerca de veinte" src` sin resultados y `dist/index.html` contiene «más de veinte años».
 
