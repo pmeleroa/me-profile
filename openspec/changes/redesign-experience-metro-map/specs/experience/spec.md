@@ -15,7 +15,7 @@ El sistema SHALL servir en `/experience` una página estática con la cabecera y
 - **AND** `/experience` responde con la página de la trayectoria
 
 ### Requirement: Fuente de datos en YAML
-Los textos, las paradas, los sectores, los dominios y la estación final SHALL definirse en un único recurso YAML del repositorio. La página MUST generarse a partir de él, de modo que un cambio en el YAML se refleje sin tocar el componente.
+Los textos, las paradas, los sectores, los dominios, la formación complementaria y la estación final SHALL definirse en un único recurso YAML del repositorio. La página MUST generarse a partir de él, de modo que un cambio en el YAML se refleje sin tocar el componente.
 
 #### Scenario: Nuevo rol en el YAML
 - **WHEN** el autor añade un rol al YAML y se vuelve a generar el sitio
@@ -106,6 +106,38 @@ Mientras el dominio está en foco, su línea SHALL dibujarse gruesa y con su col
 - **THEN** en la estación actual llegan SC, EC y CI finas y apagadas, y GA e IA gruesas
 - **AND** solo GA e IA continúan discontinuas hasta «¿Hablamos?»
 
+### Requirement: Formación complementaria por rol
+Los cursos y certificaciones SHALL definirse en una lista propia del YAML (`training`), con título, emisor, tipo (certificación o curso), fecha (año y, opcionalmente, mes) y horas opcionales. Cada elemento MUST asignarse al rol cuyo periodo contiene su fecha: desde el inicio del rol hasta el inicio del siguiente, o sin fin si es el actual. La asignación MUST calcularse a partir de los datos, salvo que el elemento indique su rol con `role`.
+
+#### Scenario: Asignación por fecha
+- **WHEN** el YAML recoge Kraken Hunter (Sysdig, ene. 2024)
+- **THEN** aparece en el detalle de Responsable del Área de Arquitectura Técnica (El Corte Inglés, 2023) sin que se haya escrito el rol
+
+#### Scenario: Rol indicado a mano
+- **WHEN** un elemento de 2019 sin mes indica `role: el-corte-ingles-2019`
+- **THEN** aparece en el detalle de Arquitecto Cloud e Integración y el build no falla
+
+### Requirement: Validación de la formación complementaria
+Un elemento de `training` MUST hacer fallar la generación del sitio, con un mensaje que identifique el dato, si:
+- su rol no puede determinarse sin ambigüedad a partir de su fecha;
+- indica un `role` que no existe o cuyo periodo no contiene su fecha;
+- es anterior al inicio del primer rol, porque entonces va en la línea de formación.
+
+#### Scenario: Año que cruza un cambio de rol
+- **WHEN** un elemento solo tiene año (2019) y en ese año empieza otro rol (El Corte Inglés, sep. 2019)
+- **THEN** el build falla salvo que el elemento indique su `role` o su mes
+
+#### Scenario: Anterior a la carrera
+- **WHEN** un elemento de `training` tiene una fecha anterior al inicio del primer rol
+- **THEN** el build falla y el mensaje nombra el elemento
+
+### Requirement: La formación complementaria no altera el plano
+La formación complementaria MUST NOT crear paradas ni filas en el plano, ni cambiar el titular, las cotas o los dominios.
+
+#### Scenario: Sin paradas nuevas
+- **WHEN** se añaden elementos a `training`
+- **THEN** el plano tiene las mismas filas y el titular sigue diciendo «8 estaciones»
+
 ### Requirement: Estación actual
 La estación del rol en curso SHALL marcarse visualmente con «Usted está aquí» y MUST exponerse a tecnologías de asistencia como el paso actual del recorrido.
 
@@ -129,7 +161,7 @@ Cada parada SHALL mostrar un icono decorativo junto a su organización que disti
 - **AND** los iconos están ocultos a las tecnologías de apoyo (`aria-hidden`)
 
 ### Requirement: Detalle de un rol
-El detalle de cada rol SHALL mostrar cargo, empresa, periodo, sector, los dominios en foco en él derivados de los datos, un texto breve y etiquetas. Si no hay texto, MUST mostrarse «Pendiente». Si un rol no tiene dominios en foco o etiquetas, esa parte MUST omitirse.
+El detalle de cada rol SHALL mostrar cargo, empresa, periodo, sector, los dominios en foco en él derivados de los datos, un texto breve, etiquetas y su formación complementaria. Si no hay texto, MUST mostrarse «Pendiente». Si un rol no tiene dominios en foco, etiquetas o formación complementaria, esa parte MUST omitirse.
 
 #### Scenario: Dominios derivados
 - **WHEN** se muestra el detalle del rol de NFQ
@@ -138,6 +170,21 @@ El detalle de cada rol SHALL mostrar cargo, empresa, periodo, sector, los domini
 #### Scenario: Rol sin texto
 - **WHEN** un rol no tiene texto en el YAML
 - **THEN** su detalle muestra «Pendiente» donde iría el texto y no muestra ningún texto sustituto
+
+### Requirement: Bloque «Formación en esta etapa»
+La formación complementaria de un rol SHALL mostrarse en su detalle en un bloque «Formación en esta etapa» que indique cuántos elementos tiene y los liste en orden cronológico, cada uno con título, emisor, fecha, tipo y, si las hay, horas. El bloque MUST ser un desplegable nativo del navegador: abierto si tiene tres elementos o menos, y plegado si tiene más.
+
+#### Scenario: Formación de un rol
+- **WHEN** se muestra el detalle de Responsable del Área de Arquitectura Técnica (El Corte Inglés, 2023)
+- **THEN** el bloque «Formación en esta etapa (2)» está abierto y lista Kraken Hunter (Sysdig, ene. 2024) y TL500 (Red Hat, jul. 2025), en ese orden
+
+#### Scenario: Muchos elementos
+- **WHEN** un rol tiene más de tres elementos de formación complementaria
+- **THEN** el bloque aparece plegado, con el número de elementos en su título
+
+#### Scenario: Rol sin formación
+- **WHEN** un rol no tiene formación complementaria asignada
+- **THEN** su detalle no muestra el bloque «Formación en esta etapa»
 
 ### Requirement: Detalle de una parada de formación
 El detalle de cada parada de formación SHALL mostrar título, centro, fecha, tipo (titulación, certificación o curso), un texto breve y etiquetas. Si no hay texto, MUST mostrarse «Pendiente». Un dato que el autor no ha dado, como un nombre exacto, MUST NOT completarse.
@@ -192,6 +239,10 @@ Sin JavaScript, la trayectoria SHALL estar disponible completa como lista ordena
 #### Scenario: JavaScript desactivado
 - **WHEN** el visitante abre `/experience` con JavaScript desactivado
 - **THEN** ve el titular, la leyenda, todas las paradas en orden con su detalle y las llamadas a la acción
+
+#### Scenario: Formación plegada sin JavaScript
+- **WHEN** el visitante abre `/experience` con JavaScript desactivado y despliega el bloque «Formación en esta etapa» de un rol
+- **THEN** el bloque se abre y muestra todos sus elementos, sin depender de ningún script
 
 ### Requirement: Accesibilidad del plano
 El dibujo del plano SHALL ser decorativo para tecnologías de asistencia, y la trayectoria MUST exponerse como lista ordenada en la que cada parada indica en texto si es de formación o un rol. El texto MUST cumplir el contraste WCAG 2.2 AA, y las paradas seleccionables MUST tener foco visible.

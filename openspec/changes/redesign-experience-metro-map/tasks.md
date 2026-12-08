@@ -110,11 +110,31 @@
   Hecho: rendimiento 99, accesibilidad 91, buenas prácticas 81, SEO 100. Los fallos de accesibilidad (contraste de `.footer-copy` y enlaces del pie) y el aviso de API obsoleta de Partytown son del pie y de scripts de terceros compartidos por todo el sitio, fuera del alcance de este cambio.
 - [ ] 5.3 Ejecutar `openspec validate redesign-experience-metro-map --strict` y contrastar cada escenario de `specs/experience/spec.md` con la tarea que lo verifica. Señalar los que queden cubiertos solo por construcción.
 
+## 6. Formación complementaria por rol
+
+- [ ] 6.1 Añadir al schema de `src/content.config.ts` la lista `training` (D9): `title`, `org`, `kind` (`certificacion` o `curso`), `date`, `hours` opcional (entero positivo) y `role` opcional (kebab-case). En `superRefine`, comprobar:
+  - un elemento con solo el año que cruza el inicio de otro rol y no indica `role`;
+  - un `role` que no existe;
+  - un `role` cuyo periodo no se solapa con la fecha del elemento;
+  - un elemento anterior al inicio del primer rol.
+
+  Verificar metiendo cada error a mano en el YAML, uno cada vez: `npm run build` falla con un mensaje que incluye la ruta del dato (`training.N…`). Deshacer el cambio y registrar aquí los cuatro resultados.
+- [ ] 6.2 Asignar cada elemento a su rol en `buildExperience` (D9): por fecha, o por `role` si lo indica, en orden cronológico dentro del rol. Verificar tras `npm run build`, sobre `dist/experience/index.html`, que:
+  - Kraken Hunter (ene. 2024) y TL500 (jul. 2025) aparecen en el detalle de `el-corte-ingles-2023`, en ese orden;
+  - un elemento de 2019 con `role: el-corte-ingles-2019` aparece en el detalle de ese rol;
+  - el número de filas del plano y el titular («22 años. 8 estaciones.») no cambian respecto a un build sin `training`.
+- [ ] 6.3 Mostrar el bloque «Formación en esta etapa (N)» en el detalle de cada rol (D9): `<details>` nativo, abierto con tres elementos o menos y plegado con más; cada elemento con título, emisor, fecha en mono, tipo y horas si las hay; omitido si el rol no tiene formación. Verificar que:
+  - con JavaScript desactivado, el bloque de Carrefour 2008 se despliega y muestra sus elementos;
+  - en escritorio, el panel lateral muestra el bloque y se puede desplegar dentro de él;
+  - a 360 y 390 px, con el bloque desplegado, no hay scroll horizontal;
+  - el texto del bloque cumple ≥4.5:1 y el `<summary>` tiene foco visible.
+- [ ] 6.4 Volcar al YAML los 46 elementos del inventario de formación complementaria (LinkedIn y CV), con el rol o el mes de los 17 de fecha ambigua confirmados por el autor (Open Questions del design) y registrados aquí. Si los dos de 2004 son anteriores a Accenture, van en `formation` como `curso`. Verificar con `npm run build` y contando en `dist/experience/index.html` los elementos de cada bloque frente al inventario.
+
 ## Workflow follow-up
 
 - Actualizar las entradas de trabajo futuro de `openspec/config.yaml`, previa consulta al autor:
   - la del puntero de ratón menciona el brillo de `Experience.astro`, que este change elimina;
-  - registrar el botón «CV en PDF», el avance de la experiencia en la home y más hitos de formación, que quedaron fuera por decisión del autor;
+  - registrar el botón «CV en PDF» y el avance de la experiencia en la home, que quedaron fuera por decisión del autor (los cursos y certificaciones ya entran, dentro de los roles: sección 6);
   - revisar la entrada de la rama `feat/experience-skill-mapping`.
 - Archivar el change en la misma rama antes del merge y ejecutar `openspec validate --all --strict`.
 - El merge lo hace el autor.

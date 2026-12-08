@@ -2,7 +2,7 @@
 # El YAML describe contenido; el estilo (grosores, tonos de vía, estados) lo decide el componente.
 # Cifras del titular, cotas y dominios de cada rol se calculan: no se escriben aquí.
 # `text` vacío o ausente se publica como «Pendiente». Texto plano, sin HTML.
-label: Línea Pablo Melero
+label: Mi "journey" por la tecnología
 headline: Una sola línea.
 intro: Cada estación es un rol. Cada línea de color, un dominio que recogí por el camino y que sigue viajando conmigo.
 
@@ -11,69 +11,89 @@ sectors:
   - { id: consultoria, label: Consultoría, tone: claro }
   - { id: retail, label: Cliente Final, tone: medio }
 
-# Un dominio está en foco desde el rol `from` hasta el rol `until` (sin `until`: sigue activo).
+# Un dominio está en foco desde el rol `from` hasta el rol anterior a `until` (sin `until`: sigue activo).
+# Las líneas son las cuatro del site (tecnología, procesos y personas, con la IA amplificándolos):
+# mismos nombres y colores que las categorías de skills (src/data/skills.ts, skillCategories).
+# Ninguna lleva `until`: se suman por el camino y las cuatro convergen en «¿Hablamos?».
 domains:
-  - { id: SC, name: Supply Chain, color: "#F5C200", from: accenture-2004, until: carrefour-2008 }
-  - { id: EC, name: eCommerce, color: "#D42060", from: carrefour-2008, until: carrefour-2018 }
-  - { id: CI, name: Cloud e Integración, color: "#8B5CF6", from: el-corte-ingles-2019, until: el-corte-ingles-2023 }
-  - { id: GA, name: Gobierno de arquitectura, color: "#5CB845", from: el-corte-ingles-2023 }
-  - { id: IA, name: IA aplicada, color: "#00BDD4", from: nfq-2026 }
+  - { id: TE, name: Tecnología, color: "#61DAFB", from: accenture-2004 }
+  - { id: PR, name: Procesos, color: "#F6AD55", from: carrefour-2008 }
+  - { id: PE, name: Personas, color: "#FC8181", from: carrefour-2008 }
+  - { id: IA, name: Inteligencia Artificial, color: "#A78BFA", from: el-corte-ingles-2023 }
 
-# Pendiente de confirmar por el autor: título oficial de la Ingeniería y nombre exacto del Máster.
+# Años de las dos titulaciones: el CV no los da; se mantienen los del YAML actual.
 formation:
   - id: upm-ingenieria-2004
     kind: titulacion
-    title: Ingeniería en Informática de Sistemas
+    title: Ingeniería Técnica en Informática de Sistemas
     org: UPM
     date: { year: 2004 }
+    text: Universidad Politécnica de Madrid. La base técnica sobre la que se apoya todo lo que vino después.
   - id: upm-master-2010
     kind: titulacion
-    title: Máster
+    title: Máster en Dirección de Sistemas de Información y Comunicación
     org: UPM
     date: { year: 2010 }
+    text: Universidad Politécnica de Madrid. Dirección y gobierno de los sistemas de información, cursado mientras lideraba equipos técnicos en Carrefour.
 
 roles:
   - id: accenture-2004
     title: Programador Senior
     org: Accenture
-    start: { year: 2004 }
+    start: { year: 2004, month: 9 }
     sector: consultoria
+    text: El inicio de mi trayectoria. Desarrollo de software en proyectos enterprise de gestión logística, donde aprendí el oficio y empezó mi relación con la cadena de suministro.
+    tags: [Desarrollo de software, Gestión logística]
   - id: capgemini-2006
     title: Analista de Sistemas
     org: Capgemini
     start: { year: 2006 }
     sector: consultoria
+    text: Del desarrollo al análisis. Mantenimiento evolutivo y soporte de sistemas enterprise de Supply Chain.
+    tags: [Análisis de sistemas, Supply Chain, Mantenimiento evolutivo]
   - id: carrefour-2008
     title: Líder Técnico
     org: Carrefour España
-    start: { year: 2008 }
+    start: { year: 2008, month: 5 }
     sector: retail
+    text: Diez años en los que pasé del liderazgo técnico a la definición de arquitectura. Lideré iniciativas de Supply Chain, eCommerce y operaciones, definí arquitecturas funcionales y técnicas para las plataformas de BackOffice y coordiné equipos internos y factorías de software. Automaticé despliegues e implanté capacidades ITSM y métricas operativas; de ahí me llevé una regla que sigo aplicando, sin medir no hay mejora.
+    tags: [Liderazgo técnico, Supply Chain, eCommerce, ITSM, Automatización de despliegues, Factorías de software]
   - id: carrefour-2018
     title: Arquitecto de Soluciones IT
     org: Carrefour España
-    start: { year: 2018 }
+    start: { year: 2018, month: 4 }
     sector: retail
+    text: Definí arquitecturas de referencia data-centric y orientadas a eventos, y formé parte del comité técnico donde se tomaban las decisiones estratégicas de arquitectura. Diseñé soluciones de CI/CD y capacidades reutilizables corporativas, gestioné la evolución de los frameworks de desarrollo e implanté soluciones blockchain sobre Hyperledger Fabric.
+    tags: [Arquitectura de soluciones, Event-driven, CI/CD, Frameworks corporativos, Hyperledger Fabric]
   - id: el-corte-ingles-2019
     title: Arquitecto Cloud e Integración
     org: El Corte Inglés
-    start: { year: 2019 }
+    start: { year: 2019, month: 9 }
     sector: retail
+    text: Diseñé arquitecturas cloud-native, orientadas a eventos y data-driven para proyectos corporativos, e implanté las plataformas enterprise de contenedores e integración. Definí arquitecturas real-time para la analítica avanzada y participé en la evolución del modelo operativo de arquitectura corporativa.
+    tags: [Cloud-native, Kubernetes / OpenShift, Kafka, Event-driven, Real-time]
   - id: el-corte-ingles-2023
-    title: Responsable de Arquitectura Técnica
+    title: Responsable del Área de Arquitectura Técnica
     org: El Corte Inglés
-    start: { year: 2023 }
+    start: { year: 2023, month: 6 }
     sector: retail
+    text: Llevé la estrategia DevOps corporativa hacia un modelo de Platform Engineering, con GitHub Actions sobre GitHub Enterprise como plataforma de orquestación del SDLC. Diseñé arquitecturas de referencia, estándares, patrones y aceleradores, goberné las capacidades de calidad, seguridad y delivery e impulsé la Developer Experience con autoservicio y un Internal Developer Portal. Aquí empecé a integrar IA generativa en el SDLC.
+    tags: [Platform Engineering, GitHub Actions, Developer Experience, Gobierno técnico, IA generativa]
   - id: nfq-2026
     title: Principal Architect
     org: NFQ
     start: { year: 2026, month: 2 }
     sector: consultoria
+    text: Estrategia de arquitectura empresarial alineada con los objetivos de negocio. Definí marcos de gobierno, modelos operativos de Platform Engineering y capacidades reutilizables, acompañé procesos de modernización cloud-native e integré IA generativa en el SDLC para automatizar y acelerar el delivery.
+    tags: [Arquitectura empresarial, Modelos operativos, Platform Engineering, IA en el SDLC]
   - id: knowmad-mood-2026
     title: Principal Architect
     org: Knowmad Mood
     start: { year: 2026, month: 8 }
     sector: consultoria
     current: true
+    text: Ayudo a organizaciones a incorporar IA en el ciclo de vida del software, desde cómo se especifica lo que hay que construir hasta cómo se distribuye y se protege lo que se construye. Con una convicción, la IA amplifica a las personas, no las sustituye.
+    tags: [IA en el SDLC, Agentes, Plataforma de IA]
 
 final:
   title: ¿Hablamos?

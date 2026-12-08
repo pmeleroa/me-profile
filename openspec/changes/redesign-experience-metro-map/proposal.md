@@ -26,13 +26,14 @@ Los datos viven en un recurso YAML, así que la página se mantiene editando con
 - **Cinco líneas de dominio (SC, EC, CI, GA, IA) en modelo híbrido:** cada una va en grueso mientras es el foco, sigue en fino y apagado después y, si sigue activa, continúa en discontinua hasta la estación final.
 - **Vía de la carrera en dos tonos neutros** según el sector: consultoría y cliente final.
 - **Detalle de cada parada,** de rol o de formación. Los textos que el autor no haya escrito se publican como «Pendiente».
+- **Formación complementaria dentro de los roles:** los cursos y certificaciones van en una lista propia del YAML (`training`). Cada uno se asigna, por su fecha, al rol en el que se hizo, y aparece en su detalle en un bloque plegable «Formación en esta etapa». No crea paradas ni alarga el plano. Si la fecha no basta para saber el rol, el autor lo indica.
 - **Interacción:** en escritorio, panel lateral fijo; en móvil, acordeón bajo cada parada. Se arranca en «Usted está aquí», se selecciona con puntero o teclado y cada parada tiene un ancla. Sin JavaScript, la página se ve completa como lista ordenada.
 - **Llamada a la acción:** la estación «¿Hablamos?» enlaza a `/contacto` desde su título, sin botones grandes.
 - **Coherencia con «Sobre mí»:** pasa de «cerca de veinte años» a «más de veinte años» en `src/data/about.ts`.
 - **Fuera de alcance:**
   - El botón «CV en PDF», porque no existe el archivo.
   - El avance de la experiencia en la home.
-  - Otros hitos de formación más allá de UPM: se añaden después en el YAML.
+  - Nuevas paradas en la línea de formación más allá de las titulaciones de UPM: los cursos y certificaciones van dentro de los roles, no como paradas.
   - Cualquier cambio en la colección `blog`: no cambia el contrato de publicación de ningún post (`status`, `approvedBy`, `approvedAt`).
 
 ## Capabilities
@@ -46,6 +47,7 @@ Los datos viven en un recurso YAML, así que la página se mantiene editando con
   - los sectores y los dominios con sus periodos de foco;
   - las cifras calculadas;
   - el detalle de cada parada con contenido pendiente explícito;
+  - la formación complementaria asignada a cada rol;
   - la interacción, la accesibilidad y las llamadas a la acción.
 
 ### Modified Capabilities
@@ -54,10 +56,11 @@ Los datos viven en un recurso YAML, así que la página se mantiene editando con
 
 ## Impact
 
-- `src/content.config.ts`: nueva colección `experience` (loader `glob` sobre `src/content/experience/*.yaml`) con su schema zod.
-- `src/content/experience/trayectoria.yaml`: nuevo, con los datos confirmados por el autor.
+- `src/content.config.ts`: nueva colección `experience` (loader `glob` sobre `src/content/experience/*.yaml`) con su schema zod, incluida la lista `training` y sus validaciones.
+- `src/content/experience/trayectoria.yaml`: nuevo, con los datos confirmados por el autor, incluidos los cursos y certificaciones.
+- `src/utils/experience.ts`: asigna cada elemento de `training` a su rol.
 - `src/data/experience.ts`: se elimina.
-- `src/components/Experience.astro`: se sustituye por el plano de red, generado a partir de la colección en tiempo de build. Puede dividirse en subcomponentes.
+- `src/components/Experience.astro`: se sustituye por el plano de red, generado a partir de la colección en tiempo de build, con el bloque «Formación en esta etapa» en el detalle de cada rol. Puede dividirse en subcomponentes.
 - `src/data/sections.ts`: `experience: true`. Por eso aparece el enlace en `Header.astro` y `Footer.astro`, que ya leen `pageSections`.
 - `src/data/pageSections.ts`: se revisa la descripción de la página.
 - `src/data/about.ts`: «cerca de veinte años» pasa a «más de veinte años».

@@ -18,7 +18,7 @@
 
 **Goals:**
 
-- Un único YAML del que salen el plano, el detalle, las cifras del titular, las cotas, los dominios de cada rol y el texto de la estación final, sin duplicar hechos a mano.
+- Un único YAML del que salen el plano, el detalle, las cifras del titular, las cotas, los dominios y la formación complementaria de cada rol, y el texto de la estación final, sin duplicar hechos a mano.
 - Separar contenido de estilo: el YAML no decide grosores, tonos de vía ni estados.
 - Una composición vertical única para todos los anchos. Solo cambia dónde se muestra el detalle.
 - HTML completo y legible sin JavaScript. El script solo añade la selección.
@@ -61,6 +61,11 @@ roles:
   # ... los 8 roles, en orden
   - { id: knowmad-mood-2026, title: Principal Architect, org: Knowmad Mood, start: { year: 2026, month: 8 }, sector: consultoria, current: true }
 
+training:                          # formación complementaria; el rol se calcula por fecha (D9)
+  - { title: Kraken Hunter, org: Sysdig, kind: certificacion, date: { year: 2024, month: 1 } }
+  - { title: Reactive Architecture Foundations, org: Lightbend, kind: curso, date: { year: 2019 }, hours: 8, role: el-corte-ingles-2019 }
+  # ... un elemento por curso o certificación
+
 final:
   title: ¿Hablamos?
   cta: { label: Escríbeme, href: /contacto }
@@ -97,7 +102,9 @@ El schema zod valida los tipos y los enums (`kind`, `tone`), los colores como `#
 - cada `sector` de un rol existe en `sectors`;
 - hay exactamente un rol `current`;
 - los roles y las paradas de formación están en orden cronológico dentro de su lista;
-- los ids son únicos entre las dos listas.
+- los ids son únicos entre las dos listas;
+- cada elemento de `training` cae dentro de un único rol, o indica `role` con un rol que existe y cuyo periodo contiene su fecha (D9);
+- ningún elemento de `training` es anterior al inicio del primer rol.
 
 Cada error nombra la ruta del dato. Así un YAML inválido no llega publicado.
 
@@ -106,7 +113,7 @@ Una función pura calcula a partir del documento:
 - **Filas:** une `formation` y `roles` y las ordena por fecha (año, y mes si lo hay). Si hay empate, la formación va primero. Así quedan Ingeniería 2004 antes de Accenture 2004 y el Máster 2010 entre Carrefour 2008 y Carrefour 2018.
 - **Titular:** años = año en curso del build menos el año del primer rol; estaciones = número de roles.
 - **Cotas, solo entre roles consecutivos:** meses de diferencia si los dos tienen mes, años de diferencia en otro caso, y menos de 12 meses se escribe en meses. El tramo que sale del rol `current` es «En curso». La cota más larga va en negrita, como el «10 AÑOS» del PDF. Una fila de formación intermedia no parte el tramo: la cota va en la fila del rol del que sale.
-- **Por rol:** los dominios en foco (`idx(from) <= idx(rol) < idx(until)`, contando solo roles).
+- **Por rol:** los dominios en foco (`idx(from) <= idx(rol) < idx(until)`, contando solo roles) y su formación complementaria (D9), en orden cronológico.
 - **Estado de cada carril en cada fila:** `off`, `focus`, `baggage` o `service`.
 
 Con los datos confirmados, el rol de Carrefour España 2018 no tiene ningún dominio en foco: EC termina al llegar a él y CI empieza en 2019. Su detalle omite la fila de dominios en lugar de inventar uno.
@@ -185,6 +192,29 @@ La formación se distingue por su forma de tubo, no por el color. El estado `bag
 
 Solo Astro (colecciones de contenido con YAML, ya en uso), CSS y un script inline del componente. No hay plugin de YAML, ni librerías de grafos o animación, ni imágenes: no aplica la regla de assets optimizados.
 
+### D9. Formación complementaria dentro de los roles
+
+Cursos y certificaciones van en una lista propia, `training`, y no en `formation`. Cada elemento lleva `title`, `org`, `kind` (`certificacion` o `curso`), `date` (año y mes opcional) y, opcionalmente, `hours` (entero positivo) y `role` (id de un rol). La línea de formación queda para las titulaciones.
+
+**Asignación al rol, calculada en la función pura de D2:**
+
+- El periodo de un rol va desde su inicio hasta el inicio del rol siguiente; el del rol `current` no tiene fin.
+- Un elemento con año y mes es un punto en el tiempo y cae en el rol cuyo periodo lo contiene.
+- Un elemento con solo el año ocupa el año entero. Si todo el año cae en un único rol, se asigna a ese rol. Si el año cruza el inicio de otro rol, el elemento es ambiguo y el build falla, salvo que el autor indique `role` o el mes.
+- Con `role`, el schema comprueba que el rol existe y que su periodo se solapa con la fecha del elemento.
+- Un elemento anterior al primer rol es un error: va en `formation`.
+- Dentro de cada rol, los elementos se ordenan por fecha y, si empatan, por el orden del YAML.
+
+**Detalle:** tras las etiquetas del rol, un `<details>` con `<summary>` «Formación en esta etapa (N)» y una lista con título, emisor, fecha (en mono, como la organización de las paradas), tipo y horas si las hay. Va abierto (`open`) con tres elementos o menos y plegado con más. Es un control nativo: funciona sin JavaScript (Q01) y se copia tal cual al panel de escritorio con `cloneNode`.
+
+La formación complementaria no crea filas ni carriles, no cuenta en el titular y no toca cotas ni dominios.
+
+*Alternativas consideradas:*
+
+- **Como paradas de `formation`:** son 46 elementos; el plano multiplicaría su alto por cinco y los roles quedarían diluidos. Se descarta.
+- **Dentro de `tags` del rol:** no hace falta tocar el schema, pero mezcla etiquetas con títulos largos (14 chips en Carrefour 2008) y pierde emisor, fecha y horas. Se descarta.
+- **Una lista `training` dentro de cada rol:** obliga a decidir el rol a mano en los 46 elementos y no detecta un curso fuera de su periodo. Se prefiere calcularlo, igual que los dominios en foco.
+
 ## Risks / Trade-offs
 
 - **[Las cifras del titular se calculan en build]** Si no se despliega en enero, el titular sigue con el año anterior. → Se acepta: el sitio se publica con frecuencia y la cifra nunca es mayor que la real.
@@ -195,6 +225,8 @@ Solo Astro (colecciones de contenido con YAML, ya en uso), CSS y un script inlin
 - **[Rol sin dominio en foco (Carrefour España 2018)]** Puede parecer un fallo. → Es lo que dicen los datos confirmados. El detalle omite la fila.
 - **[Textos pendientes en el lanzamiento]** → Es preferible a inventar. El autor decide en el apply si publica con «Pendiente».
 - **[Rama `feat/experience-skill-mapping`]** Solo tiene el andamiaje de un change, sin contenido. → Si se retoma, tiene que partir de la colección `experience` de este change.
+- **[Roles con mucha formación]** Carrefour 2008 acumula 14 elementos y El Corte Inglés 2019, 13 o más. → El bloque va plegado con más de tres elementos, y el panel de escritorio ya tiene `max-height` y scroll propio.
+- **[Fechas ambiguas]** 17 elementos solo tienen año y caen en un año con cambio de rol (2004, 2018 y 2019). → El build falla hasta que el autor indique su `role` o su mes: no se asigna nada por suposición.
 - **[Rendimiento (Q05)]** No hay imágenes y el script es mínimo, así que no se espera regresión. → Medir Lighthouse móvil en el apply.
 
 ## Migration Plan
@@ -208,6 +240,10 @@ Solo Astro (colecciones de contenido con YAML, ya en uso), CSS y un script inlin
 - El nombre exacto del Máster: se publica como «Máster · UPM · 2010» hasta que el autor lo aporte en el YAML.
 - El título oficial de la Ingeniería: se toma «Ingeniería en Informática de Sistemas» del PDF del autor, salvo corrección.
 - Los textos y etiquetas de cada parada, y la redacción final de la descripción de la página (D7).
+- El rol de los 17 elementos de formación complementaria con fecha ambigua (D9). Confirmado por el autor:
+  - 2004: Programación en C y Java (Coritel) y Programación en J2EE y Oracle 9i (INEM), en `accenture-2004`.
+  - 2018: los 8 del año, en `carrefour-2018`.
+  - 2019: Neo4j Basics, Neo4j Administration y Data Science with Neo4j, en `el-corte-ingles-2019`; Apache Kafka (LinkedIn Learning) y los 3 de Lightbend (Reactive Architecture Foundations, Principles of Reactive Architecture y Reactive Architecture: Advanced), en `carrefour-2018`.
 
 ## Ilustración de cabecera
 
