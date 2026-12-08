@@ -42,50 +42,50 @@ roles:
     org: Accenture
     start: { year: 2004, month: 9 }
     sector: consultoria
-    text: El inicio de mi trayectoria. Desarrollo de software en proyectos enterprise de gestión logística, donde aprendí el oficio y empezó mi relación con la cadena de suministro.
-    tags: [Desarrollo de software, Gestión logística]
+    text: "Mi primer cliente fue Carrefour. Desarrollaba software para su logística: la cadena de suministro de un gran distribuidor, vista desde el código. Aún no lo sabía, pero acababa de sentarme a la mesa en la que pasaría los siguientes catorce años, primero en un lado y luego en el otro."
+    tags: [Desarrollo de software, Logística, Retail]
   - id: capgemini-2006
     title: Analista de Sistemas
     org: Capgemini
     start: { year: 2006 }
     sector: consultoria
-    text: Del desarrollo al análisis. Mantenimiento evolutivo y soporte de sistemas enterprise de Supply Chain.
-    tags: [Análisis de sistemas, Supply Chain, Mantenimiento evolutivo]
+    text: "Cambié de consultora, pero no de cliente: el proyecto de Carrefour me trajo con él. Pasé del código al análisis, manteniendo sistemas de Supply Chain que no podían pararse, porque detrás de cada incidencia había almacenes y tiendas esperando. Y aprendí a coordinar desarrollo, operaciones y cliente al mismo tiempo."
+    tags: [Análisis de sistemas, Supply Chain, Sistemas críticos]
   - id: carrefour-2008
     title: Líder Técnico
     org: Carrefour España
     start: { year: 2008, month: 5 }
     sector: cliente
-    text: Diez años en los que pasé del liderazgo técnico a la definición de arquitectura. Lideré iniciativas de Supply Chain, eCommerce y operaciones, definí arquitecturas funcionales y técnicas para las plataformas de BackOffice y coordiné equipos internos y factorías de software. Automaticé despliegues e implanté capacidades ITSM y métricas operativas; de ahí me llevé una regla que sigo aplicando, sin medir no hay mejora.
-    tags: [Liderazgo técnico, Supply Chain, eCommerce, ITSM, Automatización de despliegues, Factorías de software]
+    text: "Tras cuatro años como proveedor, el cliente me fichó. En diez años pasé de líder técnico a definir la arquitectura del BackOffice, coordinando equipo propio y factorías. Automaticé los despliegues para entregar más rápido y más a menudo, e implanté ITSM y métricas. Al final volví a estudiar código para no llegar a arquitecto con la técnica oxidada. Me llevé dos reglas: sin medir no hay mejora, y la factoría también es equipo."
+    tags: [Liderazgo técnico, Factorías de software, Automatización de despliegues, ITSM]
   - id: carrefour-2018
     title: Arquitecto de Soluciones IT
     org: Carrefour España
     start: { year: 2018, month: 4 }
     sector: cliente
-    text: Definí arquitecturas de referencia data-centric y orientadas a eventos, y formé parte del comité técnico donde se tomaban las decisiones estratégicas de arquitectura. Diseñé soluciones de CI/CD y capacidades reutilizables corporativas, gestioné la evolución de los frameworks de desarrollo e implanté soluciones blockchain sobre Hyperledger Fabric.
-    tags: [Arquitectura de soluciones, Event-driven, CI/CD, Frameworks corporativos, Hyperledger Fabric]
+    text: "Entré en el comité técnico que decidía la arquitectura de la compañía. Definí referencias orientadas a eventos y centradas en el dato, y capacidades comunes de CI/CD para todos los equipos. Y diseñé y llevé a producción la trazabilidad de frescos sobre Hyperledger Fabric: una de las primeras blockchain en producción del retail español."
+    tags: [Comité de arquitectura, Event-driven, CI/CD, Blockchain]
   - id: el-corte-ingles-2019
     title: Arquitecto Cloud e Integración
     org: El Corte Inglés
     start: { year: 2019, month: 9 }
     sector: cliente
-    text: Diseñé arquitecturas cloud-native, orientadas a eventos y data-driven para proyectos corporativos, e implanté las plataformas enterprise de contenedores e integración. Definí arquitecturas real-time para la analítica avanzada y participé en la evolución del modelo operativo de arquitectura corporativa.
-    tags: [Cloud-native, Kubernetes / OpenShift, Kafka, Event-driven, Real-time]
+    text: "Me buscaron para construir desde cero la base cloud y de integración. Dejé en marcha dos plataformas que no existían: la de contenedores, sobre OpenShift, y la de eventos, con Kafka como columna entre sistemas. Sobre ellas llegó la analítica en tiempo real. Aprendí que una plataforma es un producto: si los equipos no la quieren usar, da igual lo buena que sea."
+    tags: [Cloud-native, OpenShift, Kafka, Integración, Tiempo real]
   - id: el-corte-ingles-2023
     title: Responsable del Área de Arquitectura Técnica
     org: El Corte Inglés
     start: { year: 2023, month: 6 }
     sector: cliente
-    text: Llevé la estrategia DevOps corporativa hacia un modelo de Platform Engineering, con GitHub Actions sobre GitHub Enterprise como plataforma de orquestación del SDLC. Diseñé arquitecturas de referencia, estándares, patrones y aceleradores, goberné las capacidades de calidad, seguridad y delivery e impulsé la Developer Experience con autoservicio y un Internal Developer Portal. Aquí empecé a integrar IA generativa en el SDLC.
-    tags: [Platform Engineering, GitHub Actions, Developer Experience, Gobierno técnico, IA generativa]
+    text: "Con un equipo de unas 15 personas, convertí DevOps en Platform Engineering: GitHub Enterprise y Actions como base del ciclo de vida, y un portal interno para más de 1.000 desarrolladores. Crear un entorno dejó de pedir un ticket, y la seguridad y la calidad pasaron a ir dentro del flujo, no como peaje. Aquí entró la IA generativa: asistentes de código, IA en el pipeline y gobierno para usarla con seguridad. Me llevé una regla: el camino fácil tiene que ser el correcto."
+    tags: [Platform Engineering, GitHub Actions, Developer Experience, Portal interno, IA generativa]
   - id: nfq-2026
     title: Principal Architect
     org: NFQ
     start: { year: 2026, month: 2 }
     sector: consultoria
-    text: Estrategia de arquitectura empresarial alineada con los objetivos de negocio. Definí marcos de gobierno, modelos operativos de Platform Engineering y capacidades reutilizables, acompañé procesos de modernización cloud-native e integré IA generativa en el SDLC para automatizar y acelerar el delivery.
-    tags: [Arquitectura empresarial, Modelos operativos, Platform Engineering, IA en el SDLC]
+    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Acompañé a una aseguradora en su modernización y definí marcos de gobierno reutilizables. Fue una etapa corta: en Knowmad Mood encontré el foco en IA que venía buscando."
+    tags: [Gobierno de arquitectura, Modelos operativos, Modernización]
   - id: knowmad-mood-2026
     title: Principal Architect
     org: Knowmad Mood
