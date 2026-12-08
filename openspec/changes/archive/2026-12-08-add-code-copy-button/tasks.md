@@ -30,5 +30,5 @@
 
 ## Workflow follow-up
 
-- Pendiente de decidir si `how-site-is-made` debe mencionar el botón de copiar al archivar; no es parte de este change.
+- Decidido por el autor al archivar (2026-12-08): `how-site-is-made` no menciona el botón de copiar.
 - Archivar el change en la misma rama antes del merge y ejecutar `openspec validate --all --strict`.
