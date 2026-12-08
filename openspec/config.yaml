@@ -507,15 +507,26 @@ rules:
     - "Trabajo futuro pendiente (sitio): puntero de ratón fijo visto en
       pablomeleroalonso.me desde otra sesión de navegador. El código del sitio
       no dibuja ningún cursor personalizado (solo el parpadeo del titular en
-      Hero.astro y el brillo de las tarjetas de Experience.astro, que no es un
-      puntero), y se sospecha de la extensión Claude in Chrome. Sin confirmar:
+      Hero.astro, que no es un puntero; el brillo de las tarjetas de
+      Experience.astro desapareció con redesign-experience-metro-map), y se sospecha de la extensión Claude in Chrome. Sin confirmar:
       probar en una ventana de incógnito y con la extensión desactivada. Solo si
       aparece sin extensiones hay que investigar el HTML desplegado."
+    - "Trabajo futuro pendiente (sitio): lo que redesign-experience-metro-map
+      dejó fuera de /experience por decisión del autor. (1) Botón «CV en PDF»:
+      solo cuando exista el archivo; hasta entonces la página no lo ofrece ni
+      enlaza a ningún CV. (2) Avance de la experiencia en la home: un resumen
+      de la trayectoria que enlace a /experience. Los cursos y certificaciones
+      no entran aquí: ya van dentro de cada rol (`training` en
+      src/content/experience/trayectoria.yaml). Cada idea, en su propio
+      change y sin inventar datos: lo que no esté confirmado se declara
+      pendiente."
     - "Trabajo futuro pendiente (repositorio): ramas locales con trabajo sin
       integrar tras limpiar las 28 ya fusionadas. `feat/skills-catalog-cleanup`
       tiene la PR #38 abierta; `feat/experience-skill-mapping` y
       `fix/fix-reveal-visibility` solo contienen el andamiaje de su change, sin
-      PR (la segunda enlaza con la entrada de `.reveal` de arriba);
+      PR (la primera, si se retoma, debe partir de la colección `experience`
+      de redesign-experience-metro-map y de su YAML, no de datos propios; la
+      segunda enlaza con la entrada de `.reveal` de arriba);
       `backup/add-blog-series-label-pre-rewrite` es una copia de seguridad
       previa a reescribir la historia. Decidir cada una: retomar, archivar o
       borrar. Hay además 3 ramas de Dependabot solo en remoto."
