@@ -85,8 +85,8 @@ roles:
     org: NFQ
     start: { year: 2026, month: 2 }
     sector: consultoria
-    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Acompañé a una aseguradora en su modernización y definí marcos de gobierno reutilizables. Fue una etapa corta: en Knowmad Mood encontré el foco en IA que venía buscando."
-    tags: [Gobierno de arquitectura, Modelos operativos, Modernización]
+    text: "Volví a la consultoría con 18 años de cliente a la espalda, para llevar lo aprendido a más organizaciones justo cuando la IA lo estaba cambiando todo. Acompañé a una aseguradora en su modernización: estandaricé y modernicé sus marcos de arquitectura y de gobierno, con buena parte del proceso apoyado en IA. Fue una etapa corta: veía limitado el foco en IA que buscaba."
+    tags: [Gobierno de arquitectura, Modernización, Arquitectura asistida por IA]
   - id: knowmad-mood-2026
     title: Principal Architect
     org: Knowmad Mood
