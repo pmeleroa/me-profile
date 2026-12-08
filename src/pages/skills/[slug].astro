@@ -26,7 +26,7 @@ const category = getSkillCategory(skill);
 const detail = getSkillDetail(skill);
 const relatedSkills = detail.related
   .map((slug) => skills.find((candidate) => getSkillSlug(candidate) === slug))
-  .filter(Boolean);
+  .filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== undefined);
 ---
 
 <Layout

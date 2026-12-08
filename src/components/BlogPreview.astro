@@ -1,5 +1,6 @@
 ---
 import BlogCard from './BlogCard.astro';
+import type { BlogCategory } from '../data/blogCategories';
 import { seriesIdOf, isLastPartPost } from '../utils/series';
 import { readingTime } from '../utils/readingTime';
 
@@ -10,7 +11,7 @@ interface Post {
     title: string;
     description: string;
     publishDate: Date;
-    category: string;
+    category: BlogCategory;
     tags: string[];
     image?: string;
     series?: unknown;

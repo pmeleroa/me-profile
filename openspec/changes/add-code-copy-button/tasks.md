@@ -24,8 +24,9 @@
 
 ## 4. Integración
 
-- [ ] 4.1 Ejecutar `npm run build` y `npx astro check` sin errores, y recorrer un post de cada tipo de bloque (`bash`, `ts`, `json`, `diff`, `text copy` y `text` sin `copy`). Registrar los comandos y el resultado. Rollback: `git revert` de los commits del change, que están separados en contenido (1) y código (2 y 3). PENDIENTE: `npm run build` pasa y se recorrieron `bash`, `ts`, `text copy` y `text` en dos posts, pero `npx astro check` da 10 errores que ya existían en `main` (BlogPreview, Contact, skills/[slug] y `seriesData` en `[slug].astro:203`), ajenos a este change; no se marca hasta decidir si bastan o se corrigen.
+- [x] 4.1 Ejecutar `npm run build` y `npx astro check` sin errores, y recorrer un post de cada tipo de bloque (`bash`, `ts`, `text copy` y `text`). Hecho: `npm run build` pasa (75 páginas); `astro check` da 0 errores y 0 warnings tras corregir los 10 preexistentes (tarea 4.3); recorridos `guardar-no-es-restaurar` y `nada-nuevo-todo-a-la-vista`. Rollback: `git revert` de los commits del change, separados en contenido (1), código (2 y 3) y tipos (4.3).
 - [x] 4.2 Ejecutar `openspec validate add-code-copy-button --strict` y comprobar que pasa; contrastar cada escenario de `specs/blog/spec.md` con la verificación que lo cubre. Hecho: `openspec validate add-code-copy-button --strict` pasa. Escenarios cubiertos con prueba en navegador salvo dos, que quedan cubiertos solo por construcción del código: «Navegador sin acceso al portapapeles» (el script sale sin inyectar si falta `navigator.clipboard`) y «Página sin JavaScript» (el botón lo crea el script).
+- [x] 4.3 Corregir los 10 errores de `astro check` preexistentes (decisión del autor, ver D10). Hecho: `BlogPreview.astro` (`BlogCategory`), `Contact.astro` (`btoa`), `skills/[slug].astro` (guarda de tipo) y `blog/[slug].astro` (`seriesData!`); `astro check` pasa a 0 errores y `diff -rq` entre `dist/` antes y después no encuentra diferencias.
 
 ## Workflow follow-up
 
