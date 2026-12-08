@@ -1,0 +1,80 @@
+# Trayectoria profesional: fuente única de /experience.
+# El YAML describe contenido; el estilo (grosores, tonos de vía, estados) lo decide el componente.
+# Cifras del titular, cotas y dominios de cada rol se calculan: no se escriben aquí.
+# `text` vacío o ausente se publica como «Pendiente». Texto plano, sin HTML.
+label: Línea Pablo Melero
+headline: Una sola línea.
+intro: Cada estación es un rol. Cada línea de color, un dominio que recogí por el camino y que sigue viajando conmigo.
+
+# tone: claro | medio (el componente decide el color exacto de la vía)
+sectors:
+  - { id: consultoria, label: Consultoría, tone: claro }
+  - { id: retail, label: Cliente Final, tone: medio }
+
+# Un dominio está en foco desde el rol `from` hasta el rol `until` (sin `until`: sigue activo).
+domains:
+  - { id: SC, name: Supply Chain, color: "#F5C200", from: accenture-2004, until: carrefour-2008 }
+  - { id: EC, name: eCommerce, color: "#D42060", from: carrefour-2008, until: carrefour-2018 }
+  - { id: CI, name: Cloud e Integración, color: "#8B5CF6", from: el-corte-ingles-2019, until: el-corte-ingles-2023 }
+  - { id: GA, name: Gobierno de arquitectura, color: "#5CB845", from: el-corte-ingles-2023 }
+  - { id: IA, name: IA aplicada, color: "#00BDD4", from: nfq-2026 }
+
+# Pendiente de confirmar por el autor: título oficial de la Ingeniería y nombre exacto del Máster.
+formation:
+  - id: upm-ingenieria-2004
+    kind: titulacion
+    title: Ingeniería en Informática de Sistemas
+    org: UPM
+    date: { year: 2004 }
+  - id: upm-master-2010
+    kind: titulacion
+    title: Máster
+    org: UPM
+    date: { year: 2010 }
+
+roles:
+  - id: accenture-2004
+    title: Programador Senior
+    org: Accenture
+    start: { year: 2004 }
+    sector: consultoria
+  - id: capgemini-2006
+    title: Analista de Sistemas
+    org: Capgemini
+    start: { year: 2006 }
+    sector: consultoria
+  - id: carrefour-2008
+    title: Líder Técnico
+    org: Carrefour España
+    start: { year: 2008 }
+    sector: retail
+  - id: carrefour-2018
+    title: Arquitecto de Soluciones IT
+    org: Carrefour España
+    start: { year: 2018 }
+    sector: retail
+  - id: el-corte-ingles-2019
+    title: Arquitecto Cloud e Integración
+    org: El Corte Inglés
+    start: { year: 2019 }
+    sector: retail
+  - id: el-corte-ingles-2023
+    title: Responsable de Arquitectura Técnica
+    org: El Corte Inglés
+    start: { year: 2023 }
+    sector: retail
+  - id: nfq-2026
+    title: Principal Architect
+    org: NFQ
+    start: { year: 2026, month: 2 }
+    sector: consultoria
+  - id: knowmad-mood-2026
+    title: Principal Architect
+    org: Knowmad Mood
+    start: { year: 2026, month: 8 }
+    sector: consultoria
+    current: true
+
+final:
+  title: ¿Hablamos?
+  cta: { label: Escríbeme, href: /contacto }

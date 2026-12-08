@@ -1,307 +1,500 @@
 ---
-import { experience } from "../data/experience";
+import { getEntry } from 'astro:content';
+import { buildExperience } from '../utils/experience';
+
+const entry = await getEntry('experience', 'trayectoria');
+if (!entry) throw new Error('Falta src/content/experience/trayectoria.yaml');
+const data = entry.data;
+const exp = buildExperience(data);
+
+// Texto del marcador de dominio: oscuro o blanco, el que más contraste dé sobre su color.
+const lum = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const inkOn = (hex: string) => {
+  const l = lum(hex);
+  return (l + 0.05) / (lum('#08080f') + 0.05) >= (1.05) / (l + 0.05) ? '#08080f' : '#ffffff';
+};
+const laneIndex = (id: string) => exp.laneIds.indexOf(id);
+const segClass = (s: { kind: string; tone?: string } | null) => (s ? `seg seg--${s.kind}${s.tone ? ` seg--${s.tone}` : ''}` : '');
 ---
 
-<section class="experience" id="experience">
-  <div class="experience-ambient">
-    <div class="experience-glow experience-glow--1"></div>
-    <div class="experience-glow experience-glow--2"></div>
-    <div class="experience-glow experience-glow--3"></div>
+<section class="exp" id="experience" data-experience style={`--lanes: ${exp.laneIds.length}`}>
+  <div class="exp-hero">
+    <svg class="exp-art" viewBox="0 0 1440 560" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="exp-grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#8B8BB8" fill-opacity=".35"/></pattern>
+          <radialGradient id="exp-glow"><stop offset="0" stop-color="#00BDD4" stop-opacity=".55"/><stop offset="1" stop-color="#00BDD4" stop-opacity="0"/></radialGradient>
+          <path id="exp-route" d="M -40 500 C 260 500, 380 420, 600 400 S 900 300, 1060 210 S 1300 100, 1500 90" fill="none" stroke-width="7" stroke-linecap="round"/>
+        </defs>
+        <rect width="1440" height="560" fill="url(#exp-grid)"/>
+        <circle cx="1230" cy="150" r="260" fill="url(#exp-glow)"/>
+        <circle cx="1230" cy="150" r="60" fill="none" stroke="#00BDD4" stroke-opacity="0.5" stroke-width="1"/><circle cx="1230" cy="150" r="110" fill="none" stroke="#00BDD4" stroke-opacity="0.35" stroke-width="1"/><circle cx="1230" cy="150" r="170" fill="none" stroke="#00BDD4" stroke-opacity="0.25" stroke-width="1"/><circle cx="1230" cy="150" r="240" fill="none" stroke="#00BDD4" stroke-opacity="0.15" stroke-width="1"/><circle cx="1230" cy="150" r="320" fill="none" stroke="#00BDD4" stroke-opacity="0.08" stroke-width="1"/>
+        <g fill="none" stroke="#8B8BB8" stroke-opacity=".25" stroke-width="1.5">
+          <rect x="880" y="40" width="240" height="150" rx="14"/><rect x="930" y="70" width="240" height="150" rx="14"/><rect x="980" y="100" width="240" height="150" rx="14"/>
+        </g>
+        <rect x="1180" y="110" width="100" height="80" rx="10" fill="#14142b" stroke="#00BDD4" stroke-width="2"/>
+        <g stroke="#00BDD4" stroke-width="2"><path d="M 1195 110 v-16 M 1195 190 v16"/><path d="M 1215 110 v-16 M 1215 190 v16"/><path d="M 1235 110 v-16 M 1235 190 v16"/><path d="M 1255 110 v-16 M 1255 190 v16"/></g>
+        <g><use href="#exp-route" y="-26" stroke="#F5C200"/><use href="#exp-route" y="-13" stroke="#D42060"/><use href="#exp-route" y="0" stroke="#8B5CF6"/><use href="#exp-route" y="13" stroke="#5CB845"/><use href="#exp-route" y="26" stroke="#00BDD4"/></g>
+        <circle cx="121" cy="491" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="280" cy="464" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="437" cy="427" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="597" cy="400" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="755" cy="371" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="902" cy="305" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1040" cy="221" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1184" cy="148" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/><circle cx="1339" cy="104" r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/>
+      </svg>
+    <div class="container">
+    <header class="exp-header">
+      <span class="section-label">{data.label}</span>
+      <h1 class="exp-title">
+        {exp.years} años. {exp.stations} estaciones.
+        <span class="exp-headline">{data.headline}</span>
+      </h1>
+      <p class="exp-intro">{data.intro}</p>
+
+      <div class="exp-legend">
+        <ul class="exp-legend-row" aria-label="Leyenda de líneas">
+          <li><i class="key key--tube"></i>Formación</li>
+          {data.sectors.map((s) => (
+            <li><i class={`key key--road key--${s.tone}`}></i>{s.label}</li>
+          ))}
+        </ul>
+        <ul class="exp-legend-row" aria-label="Leyenda de dominios">
+          {data.domains.map((d) => (
+            <li>
+              <span class="badge" style={`--c:${d.color};--on:${inkOn(d.color)}`}>{d.id}</span>{d.name}
+            </li>
+          ))}
+        </ul>
+        <p class="exp-legend-note">Grueso: en foco · fino: en el equipaje · discontinuo: sigue en servicio.</p>
+      </div>
+    </header>
+    </div>
   </div>
 
   <div class="container">
-    <div class="experience-header reveal">
-      <span class="section-label">{experience.label}</span>
-      <h2 class="section-title">{experience.title}</h2>
-      <p class="experience-subtitle">{experience.subtitle}</p>
-    </div>
-
-    <div class="journey">
-      <div class="journey-line" aria-hidden="true">
-        <div class="journey-line-progress" id="journey-progress"></div>
-      </div>
-
-      {experience.stages.map((stage) => (
-        <div
-          class={`stage ${stage.current ? "stage--current" : ""} reveal`}
-          data-stage={stage.number}
-          style={`--stage-color: ${stage.color}`}
-        >
-          {/* --- Timeline dot --- */}
-          <div class="stage-marker" aria-hidden="true">
-            <span class="stage-dot">
-              {stage.current && <span class="stage-pulse"></span>}
-            </span>
-          </div>
-
-          {/* --- Banner + overlapping number --- */}
-          <div class="stage-cover">
-            <div class="stage-banner">
-              <div class="stage-banner-bg"></div>
-              <div class="stage-banner-art">
-
-                {stage.id === "stage-1" && (
-                  <svg viewBox="0 0 800 190" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                      <pattern id="sg1-dots" width="32" height="32" patternUnits="userSpaceOnUse">
-                        <circle cx="1" cy="1" r="1" fill="currentColor" fill-opacity="0.12"/>
-                      </pattern>
-                    </defs>
-                    <rect width="800" height="190" fill="url(#sg1-dots)"/>
-                    <path d="M 95 45 L 62 45 Q 50 45 50 57 L 50 88 Q 50 100 38 100 Q 50 100 50 112 L 50 143 Q 50 155 62 155 L 95 155" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M 705 45 L 738 45 Q 750 45 750 57 L 750 88 Q 750 100 762 100 Q 750 100 750 112 L 750 143 Q 750 155 738 155 L 705 155" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="135" y="64" width="190" height="9" rx="4.5" fill="currentColor" fill-opacity="0.2"/>
-                    <rect x="135" y="81" width="110" height="9" rx="4.5" fill="currentColor" fill-opacity="0.11"/>
-                    <rect x="155" y="98" width="230" height="9" rx="4.5" fill="currentColor" fill-opacity="0.15"/>
-                    <rect x="155" y="115" width="150" height="9" rx="4.5" fill="currentColor" fill-opacity="0.11"/>
-                    <rect x="135" y="132" width="90" height="9" rx="4.5" fill="currentColor" fill-opacity="0.2"/>
-                    <rect x="470" y="64" width="170" height="9" rx="4.5" fill="currentColor" fill-opacity="0.13"/>
-                    <rect x="470" y="81" width="230" height="9" rx="4.5" fill="currentColor" fill-opacity="0.2"/>
-                    <rect x="490" y="98" width="130" height="9" rx="4.5" fill="currentColor" fill-opacity="0.11"/>
-                    <rect x="490" y="115" width="190" height="9" rx="4.5" fill="currentColor" fill-opacity="0.15"/>
-                    <rect x="470" y="132" width="100" height="9" rx="4.5" fill="currentColor" fill-opacity="0.11"/>
-                    <rect x="365" y="90" width="13" height="18" rx="1.5" fill="currentColor" fill-opacity="0.65"/>
-                    <circle cx="400" cy="99" r="55" fill="currentColor" fill-opacity="0.04"/>
-                    <circle cx="400" cy="99" r="24" fill="currentColor" fill-opacity="0.05"/>
-                  </svg>
-                )}
-
-                {stage.id === "stage-2" && (
-                  <svg viewBox="0 0 800 190" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <line x1="70" y1="155" x2="200" y2="115" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
-                    <line x1="200" y1="115" x2="320" y2="133" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
-                    <line x1="320" y1="133" x2="450" y2="72" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
-                    <line x1="450" y1="72" x2="570" y2="95" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
-                    <line x1="570" y1="95" x2="690" y2="42" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"/>
-                    <line x1="690" y1="42" x2="770" y2="55" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.5"/>
-                    <line x1="200" y1="115" x2="450" y2="72" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 7"/>
-                    <line x1="320" y1="133" x2="570" y2="95" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 7"/>
-                    <line x1="70" y1="155" x2="320" y2="133" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 7"/>
-                    <line x1="155" y1="45" x2="285" y2="25" stroke="currentColor" stroke-opacity="0.13" stroke-width="1.5"/>
-                    <line x1="285" y1="25" x2="410" y2="50" stroke="currentColor" stroke-opacity="0.13" stroke-width="1.5"/>
-                    <line x1="410" y1="50" x2="535" y2="30" stroke="currentColor" stroke-opacity="0.13" stroke-width="1.5"/>
-                    <circle cx="70" cy="155" r="6" fill="currentColor" fill-opacity="0.28"/>
-                    <circle cx="70" cy="155" r="3" fill="currentColor" fill-opacity="0.55"/>
-                    <circle cx="200" cy="115" r="8" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="200" cy="115" r="4" fill="currentColor" fill-opacity="0.55"/>
-                    <circle cx="320" cy="133" r="6" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="320" cy="133" r="3" fill="currentColor" fill-opacity="0.45"/>
-                    <circle cx="450" cy="72" r="13" fill="currentColor" fill-opacity="0.14"/>
-                    <circle cx="450" cy="72" r="5" fill="currentColor" fill-opacity="0.6"/>
-                    <circle cx="450" cy="72" r="20" stroke="currentColor" stroke-opacity="0.14" fill="none" stroke-width="1"/>
-                    <circle cx="570" cy="95" r="8" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="570" cy="95" r="4" fill="currentColor" fill-opacity="0.5"/>
-                    <circle cx="690" cy="42" r="11" fill="currentColor" fill-opacity="0.2"/>
-                    <circle cx="690" cy="42" r="5" fill="currentColor" fill-opacity="0.6"/>
-                    <circle cx="690" cy="42" r="18" stroke="currentColor" stroke-opacity="0.16" fill="none" stroke-width="1"/>
-                    <circle cx="770" cy="55" r="5" fill="currentColor" fill-opacity="0.32"/>
-                    <circle cx="155" cy="45" r="4" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="285" cy="25" r="5" fill="currentColor" fill-opacity="0.28"/>
-                    <circle cx="410" cy="50" r="4" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="535" cy="30" r="4" fill="currentColor" fill-opacity="0.22"/>
-                    <path d="M 735 168 L 735 88" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M 724 110 L 735 88 L 746 110" stroke="currentColor" stroke-opacity="0.42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                )}
-
-                {stage.id === "stage-3" && (
-                  <svg viewBox="0 0 800 190" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <polygon points="400,55 435,75 435,115 400,135 365,115 365,75" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" fill="currentColor" fill-opacity="0.06"/>
-                    <polygon points="400,70 420,82 420,106 400,118 380,106 380,82" stroke="currentColor" stroke-opacity="0.55" stroke-width="1" fill="currentColor" fill-opacity="0.09"/>
-                    <circle cx="400" cy="95" r="5" fill="currentColor" fill-opacity="0.75"/>
-                    <circle cx="400" cy="95" r="12" stroke="currentColor" stroke-opacity="0.28" fill="none" stroke-width="1"/>
-                    <polygon points="330,15 365,35 365,65 330,85 295,65 295,35" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" fill="currentColor" fill-opacity="0.03"/>
-                    <polygon points="270,55 305,75 305,105 270,125 235,105 235,75" stroke="currentColor" stroke-opacity="0.19" stroke-width="1" fill="currentColor" fill-opacity="0.03"/>
-                    <polygon points="200,15 235,35 235,65 200,85 165,65 165,35" stroke="currentColor" stroke-opacity="0.15" stroke-width="1" fill="currentColor" fill-opacity="0.02"/>
-                    <polygon points="130,55 165,75 165,105 130,125 95,105 95,75" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" fill="none"/>
-                    <polygon points="470,15 505,35 505,65 470,85 435,65 435,35" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" fill="currentColor" fill-opacity="0.03"/>
-                    <polygon points="530,55 565,75 565,105 530,125 495,105 495,75" stroke="currentColor" stroke-opacity="0.19" stroke-width="1" fill="currentColor" fill-opacity="0.03"/>
-                    <polygon points="600,15 635,35 635,65 600,85 565,65 565,35" stroke="currentColor" stroke-opacity="0.15" stroke-width="1" fill="currentColor" fill-opacity="0.02"/>
-                    <polygon points="660,55 695,75 695,105 660,125 625,105 625,75" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" fill="none"/>
-                    <polygon points="330,135 365,155 365,185 330,205 295,185 295,155" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" fill="none"/>
-                    <polygon points="470,135 505,155 505,185 470,205 435,185 435,155" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" fill="none"/>
-                    <line x1="365" y1="95" x2="305" y2="90" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 5"/>
-                    <line x1="435" y1="95" x2="495" y2="90" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 5"/>
-                    <line x1="400" y1="55" x2="400" y2="15" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5"/>
-                    <line x1="400" y1="135" x2="400" y2="175" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5"/>
-                    <line x1="365" y1="75" x2="342" y2="52" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5"/>
-                    <line x1="435" y1="75" x2="458" y2="52" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5"/>
-                    <circle cx="130" cy="90" r="3" fill="currentColor" fill-opacity="0.32"/>
-                    <circle cx="670" cy="90" r="3" fill="currentColor" fill-opacity="0.32"/>
-                  </svg>
-                )}
-
-                {stage.id === "stage-4" && (
-                  <svg viewBox="0 0 800 190" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect x="285" y="35" width="230" height="30" rx="7" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5" fill="currentColor" fill-opacity="0.07"/>
-                    <rect x="245" y="78" width="310" height="30" rx="7" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" fill="currentColor" fill-opacity="0.05"/>
-                    <rect x="205" y="121" width="390" height="30" rx="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5" fill="currentColor" fill-opacity="0.04"/>
-                    <rect x="160" y="162" width="480" height="24" rx="6" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5" fill="currentColor" fill-opacity="0.03"/>
-                    <circle cx="345" cy="50" r="5" fill="currentColor" fill-opacity="0.52"/>
-                    <circle cx="400" cy="50" r="5" fill="currentColor" fill-opacity="0.52"/>
-                    <circle cx="455" cy="50" r="5" fill="currentColor" fill-opacity="0.52"/>
-                    <circle cx="305" cy="93" r="4" fill="currentColor" fill-opacity="0.42"/>
-                    <circle cx="365" cy="93" r="4" fill="currentColor" fill-opacity="0.42"/>
-                    <circle cx="435" cy="93" r="4" fill="currentColor" fill-opacity="0.42"/>
-                    <circle cx="495" cy="93" r="4" fill="currentColor" fill-opacity="0.42"/>
-                    <line x1="345" y1="65" x2="325" y2="78" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-                    <line x1="400" y1="65" x2="400" y2="78" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>
-                    <line x1="455" y1="65" x2="465" y2="78" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-                    <line x1="365" y1="108" x2="345" y2="121" stroke="currentColor" stroke-opacity="0.16" stroke-width="1"/>
-                    <line x1="435" y1="108" x2="435" y2="121" stroke="currentColor" stroke-opacity="0.16" stroke-width="1"/>
-                    <path d="M 358 25 L 400 10 L 442 25" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="400" cy="5" r="4" fill="currentColor" fill-opacity="0.65"/>
-                    <circle cx="400" cy="5" r="9" stroke="currentColor" stroke-opacity="0.28" fill="none" stroke-width="1"/>
-                    <circle cx="88" cy="95" r="20" stroke="currentColor" stroke-opacity="0.1" fill="none" stroke-width="1"/>
-                    <circle cx="88" cy="95" r="9" stroke="currentColor" stroke-opacity="0.22" fill="none" stroke-width="1"/>
-                    <circle cx="88" cy="95" r="3" fill="currentColor" fill-opacity="0.32"/>
-                    <line x1="108" y1="95" x2="160" y2="95" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="3 5"/>
-                    <circle cx="712" cy="95" r="20" stroke="currentColor" stroke-opacity="0.1" fill="none" stroke-width="1"/>
-                    <circle cx="712" cy="95" r="9" stroke="currentColor" stroke-opacity="0.22" fill="none" stroke-width="1"/>
-                    <circle cx="712" cy="95" r="3" fill="currentColor" fill-opacity="0.32"/>
-                    <line x1="640" y1="95" x2="692" y2="95" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="3 5"/>
-                  </svg>
-                )}
-
-                {stage.id === "stage-5" && (
-                  <svg viewBox="0 0 800 190" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M 0 95 C 50 55, 100 55, 150 95 C 200 135, 250 135, 300 95 C 350 55, 400 55, 450 95 C 500 135, 550 135, 600 95 C 650 55, 700 55, 750 95 C 775 115, 792 112, 800 105" stroke="currentColor" stroke-opacity="0.2" stroke-width="2" fill="none"/>
-                    <path d="M 0 75 C 50 35, 100 35, 150 75 C 200 115, 250 115, 300 75 C 350 35, 400 35, 450 75 C 500 115, 550 115, 600 75 C 650 35, 700 35, 750 75 C 775 95, 792 92, 800 85" stroke="currentColor" stroke-opacity="0.1" stroke-width="1.5" fill="none"/>
-                    <circle cx="75" cy="55" r="5" fill="currentColor" fill-opacity="0.4"/>
-                    <circle cx="75" cy="95" r="5" fill="currentColor" fill-opacity="0.4"/>
-                    <circle cx="75" cy="135" r="5" fill="currentColor" fill-opacity="0.4"/>
-                    <circle cx="245" cy="45" r="6" fill="currentColor" fill-opacity="0.35"/>
-                    <circle cx="245" cy="80" r="6" fill="currentColor" fill-opacity="0.35"/>
-                    <circle cx="245" cy="115" r="6" fill="currentColor" fill-opacity="0.35"/>
-                    <circle cx="245" cy="150" r="6" fill="currentColor" fill-opacity="0.35"/>
-                    <circle cx="400" cy="65" r="8" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="400" cy="95" r="11" fill="currentColor" fill-opacity="0.48"/>
-                    <circle cx="400" cy="95" r="20" stroke="currentColor" stroke-opacity="0.22" fill="none" stroke-width="1"/>
-                    <circle cx="400" cy="95" r="32" stroke="currentColor" stroke-opacity="0.09" fill="none" stroke-width="1"/>
-                    <circle cx="400" cy="125" r="8" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="555" cy="50" r="6" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="555" cy="85" r="6" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="555" cy="120" r="6" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="555" cy="150" r="6" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="718" cy="75" r="5" fill="currentColor" fill-opacity="0.35"/>
-                    <circle cx="718" cy="115" r="5" fill="currentColor" fill-opacity="0.35"/>
-                    <line x1="80" y1="55" x2="239" y2="47" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="80" y1="55" x2="239" y2="82" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="80" y1="95" x2="239" y2="82" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="80" y1="95" x2="239" y2="117" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="80" y1="135" x2="239" y2="117" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="80" y1="135" x2="239" y2="152" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="251" y1="80" x2="392" y2="95" stroke="currentColor" stroke-opacity="0.13" stroke-width="1.5"/>
-                    <line x1="251" y1="115" x2="392" y2="95" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5"/>
-                    <line x1="251" y1="80" x2="392" y2="65" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="251" y1="115" x2="392" y2="125" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="408" y1="95" x2="549" y2="85" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5"/>
-                    <line x1="408" y1="95" x2="549" y2="120" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
-                    <line x1="408" y1="65" x2="549" y2="50" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="408" y1="125" x2="549" y2="150" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="561" y1="85" x2="713" y2="77" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                    <line x1="561" y1="85" x2="713" y2="113" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="561" y1="120" x2="713" y2="77" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
-                    <line x1="561" y1="120" x2="713" y2="113" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
-                  </svg>
-                )}
-
-              </div>
-              <div class="stage-banner-fade"></div>
+    <div class="exp-layout">
+      <ol class="exp-line">
+        {exp.rows.map((row) => (
+          <li
+            class={`stop stop--${row.type}`}
+            id={row.id}
+            data-stop={row.id}
+            data-current={row.current ? '' : undefined}
+            aria-current={row.current ? 'step' : undefined}
+            style={`--dl:${laneIndex(row.type === 'formation' ? 'F' : 'V')}`}
+          >
+            <div class="track" aria-hidden="true">
+              {row.lanes.map((lane) => (
+                <span class="lane" style={lane.color ? `--c:${lane.color}` : undefined}>
+                  {lane.top && <i class={`${segClass(lane.top)} seg--top`} />}
+                  {lane.bottom && <i class={`${segClass(lane.bottom)} seg--bottom`} />}
+                  {lane.dot && <i class={`dot dot--${lane.dot} dot--${lane.id === 'F' ? 'f' : 'v'}`} />}
+                </span>
+              ))}
+              {row.joinFormation && <i class="join join--career" style={`--from:${laneIndex('F')};--to:${laneIndex('V')}`} />}
+              {row.badges.map((b) => (
+                <>
+                  <i class="join" style={`--from:${laneIndex('V')};--to:${laneIndex(b.id)};--c:${b.color}`} />
+                  <span class="badge badge--track" style={`--i:${laneIndex(b.id)};--c:${b.color};--on:${inkOn(b.color)}`}>{b.id}</span>
+                </>
+              ))}
             </div>
 
-            {/* Number overlapping banner bottom and stage-head top */}
-            <span class="stage-number">{String(stage.number).padStart(2, "0")}</span>
-          </div>
+            <div class="stop-body">
+              <h2 class="stop-title">{row.title}</h2>
+              <p class="stop-meta">
+                {row.type === 'formation' ? (
+                  <svg class="stop-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 2 9l10 5 8-4v6h2V9L12 4Z"/><path d="M6 13v4c0 1.5 2.7 3 6 3s6-1.5 6-3v-4l-6 3-6-3Z"/></svg>
+                ) : (
+                  <svg class="stop-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v6h5a1 1 0 0 1 1 1v9h-2v-8h-4v8H4Zm3-14v2h2V7H7Zm0 4v2h2v-2H7Zm0 4v2h2v-2H7Zm4-8v2h1V7h-1Zm0 4v2h1v-2h-1Zm0 4v2h1v-2h-1Z"/></svg>
+                )}{row.org} · {row.dateLabel}
+              </p>
+              {row.current && <span class="here">Usted está aquí</span>}
 
-          {/* --- Stage identity (name, period, theme) --- */}
-          <div class="stage-head">
-            <div class="stage-meta">
-              <span class="stage-period">{stage.period}</span>
-              {stage.current && <span class="stage-badge">Ahora</span>}
-            </div>
-            <h3 class="stage-name">{stage.name}</h3>
-            <p class="stage-theme">{stage.theme}</p>
-          </div>
-
-          {/* --- Narrative --- */}
-          <p class="stage-narrative">{stage.narrative}</p>
-
-          {/* --- Roles --- */}
-          <div class="stage-roles">
-            {stage.roles.map((role, j) => (
-              <article class="role-card" style={`--delay: ${j * 0.1}s`}>
-                <div class="role-card-border" aria-hidden="true"></div>
-                <div class="role-card-inner">
-                  <div class="role-header">
-                    <h4 class="role-title">{role.title}</h4>
-                    <span class="role-period">{role.period}</span>
-                  </div>
-                  <span class="role-company">{role.company}</span>
-                  <p class="role-description">{role.description}</p>
-                  <div class="role-tags">
-                    {role.tags.map((tag) => (
-                      <span class="role-tag">{tag}</span>
+              <div class="stop-detail" id={`detail-${row.id}`}>
+                <p class="stop-kind">{row.kindLabel}</p>
+                {row.focus.length > 0 && (
+                  <ul class="stop-focus" aria-label="Dominios en foco">
+                    {row.focus.map((d) => (
+                      <li><span class="badge" style={`--c:${d.color};--on:${inkOn(d.color)}`}>{d.id}</span>{d.name}</li>
                     ))}
-                  </div>
-                </div>
-                <div class="role-card-shine" aria-hidden="true"></div>
-              </article>
+                  </ul>
+                )}
+                {row.text ? <p class="stop-text">{row.text}</p> : <p class="stop-text stop-text--pending">Pendiente</p>}
+                {row.tags.length > 0 && (
+                  <ul class="stop-tags" aria-label="Etiquetas">
+                    {row.tags.map((t) => <li>{t}</li>)}
+                  </ul>
+                )}
+              </div>
+
+              {row.duration && (
+                <p class={`stop-span${row.longest ? ' stop-span--long' : ''}${row.current ? ' stop-span--now' : ''}`}>
+                  <span class="visually-hidden">Duración: </span>{row.duration}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+
+        <li class="stop stop--final" id="hablamos">
+          <div class="track" aria-hidden="true">
+            {exp.finalLanes.map((lane) => (
+              <span class="lane" style={lane.color ? `--c:${lane.color}` : undefined}>
+                {lane.top && <i class={`${segClass(lane.top)} seg--top`} />}
+              </span>
             ))}
+            <span class="terminal">Próxima estación</span>
           </div>
-        </div>
-      ))}
+          <div class="stop-body">
+            <h2 class="stop-title">
+              <a class="stop-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${data.final.cta.href}`}>{data.final.title}</a>
+            </h2>
+          </div>
+        </li>
+      </ol>
+
+      <aside class="exp-panel" id="exp-panel" aria-label="Detalle de la parada seleccionada" tabindex="-1"></aside>
     </div>
   </div>
 </section>
 
-<script>
-  // Animate journey line on scroll
-  const journeyProgress = document.getElementById('journey-progress');
-  const journeySection = document.querySelector('.journey') as HTMLElement;
+<style is:global>
+  .exp {
+    --dot: 22px;
+    --lane: 22px;
+    --ink: #e8e8f2;
+    --soft: #a3a3c2;
+    --road-medio: #7d7da3;
+    --tube-fill: #3b3b5e;
+    padding: 0 0 6rem;
+  }
+  .exp-hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: calc(var(--header-height) + 3rem) 0 1rem; margin-bottom: 1.5rem;
+  }
+  .exp-hero .container { position: relative; z-index: 1; }
+  .exp-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .exp-hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(90deg, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 82%, transparent) 42%, transparent 80%),
+      linear-gradient(180deg, transparent 60%, var(--color-bg) 100%);
+  }
+  @media (max-width: 700px) {
+    .exp-hero::after { background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 78%, transparent), var(--color-bg)); }
+  }
+  .exp-title {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0.25rem 0 1rem;
+    text-wrap: balance;
+  }
+  .exp-headline { display: block; color: var(--color-accent-light); }
+  .exp-intro { max-width: 52ch; color: var(--soft); font-size: 1.0625rem; }
+  .exp-legend { margin: 1.5rem 0 2.5rem; display: grid; gap: 0.75rem; }
+  .exp-legend-row { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.875rem; color: var(--ink); }
+  .exp-legend-row li { display: flex; align-items: center; gap: 0.5rem; }
+  .exp-legend-note { font-size: 0.8125rem; color: var(--soft); }
 
-  if (journeyProgress && journeySection) {
-    const updateProgress = () => {
-      const rect = journeySection.getBoundingClientRect();
-      const windowH = window.innerHeight;
-      const sectionTop = rect.top;
-      const sectionH = rect.height;
-      if (sectionTop > windowH) { journeyProgress.style.height = '0%'; return; }
-      const scrolled = windowH - sectionTop;
-      const total = sectionH + windowH * 0.3;
-      const pct = Math.min(Math.max((scrolled / total) * 100, 0), 100);
-      journeyProgress.style.height = `${pct}%`;
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
+  .key { display: inline-block; width: 22px; flex: none; }
+  .key--tube { height: 10px; border: 2px solid var(--ink); border-width: 0 2px; background: var(--tube-fill); }
+  .key--road { height: 6px; border-radius: 3px; }
+  .key--claro { background: var(--ink); }
+  .key--medio { background: var(--road-medio); }
+
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.75rem; padding: 0 0.4rem; height: 1.25rem; border-radius: 0.625rem;
+    background: var(--c); color: var(--on);
+    font: 700 0.6875rem/1 var(--font-mono);
   }
 
-  // Card mouse shine effect
-  document.querySelectorAll('.role-card').forEach((card) => {
-    const shine = card.querySelector('.role-card-shine') as HTMLElement;
-    if (!shine) return;
-    card.addEventListener('mousemove', (e: Event) => {
-      const evt = e as MouseEvent;
-      const rect = (card as HTMLElement).getBoundingClientRect();
-      const x = evt.clientX - rect.left;
-      const y = evt.clientY - rect.top;
-      const color = getComputedStyle(card.closest('.stage') as HTMLElement).getPropertyValue('--stage-color').trim();
-      shine.style.background = `radial-gradient(380px circle at ${x}px ${y}px, ${color}14, transparent 40%)`;
-    });
-    card.addEventListener('mouseleave', () => { shine.style.background = 'transparent'; });
-  });
+  .exp-layout { display: block; }
+  .exp-line { list-style: none; margin: 0; padding: 0; max-width: 40rem; }
+  .exp-panel { display: none; }
 
-  // Stagger role cards on reveal
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('.role-card').forEach((card, i) => {
-          setTimeout(() => card.classList.add('role-card--visible'), i * 120);
-        });
-        observer.unobserve(entry.target);
+  /* --- fila --- */
+  .stop { display: flex; gap: 0.75rem; min-height: 66px; scroll-margin-top: calc(var(--header-height) + 1rem); }
+  .track {
+    position: relative; flex: none; align-self: stretch;
+    display: grid; grid-template-columns: repeat(var(--lanes), var(--lane));
+    padding-inline: 4px; width: calc(var(--lanes) * var(--lane) + 8px);
+  }
+  .lane { position: relative; }
+  /* Guion de puntos muy tenue: une el círculo de la estación con su texto. Va por debajo de las líneas. */
+  .track::before {
+    content: ''; position: absolute; height: 1px; top: var(--dot);
+    left: calc(4px + (var(--dl, 1) + 0.5) * var(--lane)); right: -8px;
+    background: repeating-linear-gradient(to right, rgba(232, 232, 242, 0.28) 0 2px, transparent 2px 6px);
+  }
+  .stop--final .track::before { left: calc(100% - 2px); right: -8px; }
+  .stop[data-selected] .track::before {
+    background: repeating-linear-gradient(to right, rgba(51, 205, 226, 0.7) 0 2px, transparent 2px 6px);
+  }
+  .seg { position: absolute; left: 50%; transform: translateX(-50%); display: block; }
+  .seg--top { top: 0; height: var(--dot); }
+  .seg--bottom { top: var(--dot); bottom: 0; }
+  .seg--tube { width: 10px; background: var(--tube-fill); border-style: solid; border-color: var(--ink); border-width: 0 2px; }
+  .seg--tube-dotted { width: 6px; background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 11px); }
+  .seg--tube-end { width: 10px; background: var(--tube-fill); border-style: solid; border-color: var(--ink); border-width: 0 2px; height: calc(var(--dot) - 19px); }
+  .seg--road { width: 6px; }
+  .seg--claro { background: var(--ink); }
+  .seg--medio { background: var(--road-medio); }
+  .seg--road-service { width: 6px; background: repeating-linear-gradient(to bottom, var(--ink) 0 6px, transparent 6px 11px); }
+  .seg--focus { width: 6px; background: var(--c); }
+  .seg--baggage { width: 2px; background: var(--c); opacity: 0.4; }
+  .seg--service { width: 6px; background: repeating-linear-gradient(to bottom, var(--c) 0 6px, transparent 6px 11px); }
+
+  .dot {
+    position: absolute; left: 50%; top: var(--dot); transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--color-bg); border: 3px solid var(--ink); box-sizing: border-box; z-index: 2;
+  }
+  .dot--current {
+    width: 20px; height: 20px; background: var(--ink); border: 4px solid var(--color-accent);
+    box-shadow: 0 0 0 5px #0b3139;
+  }
+  /* Conectores: salen del círculo de la vía y bajan por su carril con esquina redondeada.
+     El contorno del color del fondo (drop-shadow) “corta” las líneas que el conector cruza. */
+  .join {
+    position: absolute; box-sizing: border-box; z-index: 1;
+    top: calc(var(--dot) - 3px); height: 22px;
+    left: calc(4px + (var(--from) + 0.5) * var(--lane));
+    width: calc((var(--to) - var(--from)) * var(--lane) + 3px);
+  }
+  .join::before,
+  .join::after {
+    content: ''; position: absolute; box-sizing: border-box; border: 0 solid;
+    clip-path: inset(0 round 0 16px 0 0);
+  }
+  /* ::before = hueco del color del fondo, 2 px más ancho por cada lado: “corta” las líneas que el conector cruza. */
+  .join::before {
+    inset: -2px -2px 0 0; border-color: var(--color-bg); border-width: 10px 10px 0 0; border-top-right-radius: 16px;
+  }
+  .join::after {
+    inset: 0; border-color: var(--c); border-width: 6px 6px 0 0; border-top-right-radius: 14px;
+    clip-path: inset(0 round 0 14px 0 0);
+  }
+  /* La carrera sale del tubo de formación: baja por él y gira hacia la vía. */
+  .join--career {
+    --c: var(--ink);
+    top: calc(var(--dot) - 19px);
+    left: calc(4px + (var(--from) + 0.5) * var(--lane) - 3px);
+  }
+  .join--career::before { display: none; }
+  .join--career::after {
+    border-width: 0 0 6px 6px; border-top-right-radius: 0; border-bottom-left-radius: 14px;
+    clip-path: inset(0 round 0 0 0 14px);
+  }
+  .badge--track {
+    position: absolute; top: calc(var(--dot) + 8px); left: calc(4px + (var(--i) + 0.5) * var(--lane));
+    transform: translateX(-50%); min-width: 0; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%;
+    border: 2px solid var(--color-bg); box-sizing: content-box; z-index: 3; font-size: 0.5625rem;
+  }
+  .terminal {
+    position: absolute; left: 2px; right: 2px; top: calc(var(--dot) - 12px); height: 24px;
+    border: 2px dashed var(--ink); border-radius: 12px; background: var(--color-bg);
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap;
+    font: 600 0.625rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink);
+  }
+  @media (max-width: 480px) { .terminal { font-size: 0.5625rem; letter-spacing: 0; } }
+
+  /* --- contenido --- */
+  .stop-body { flex: 1; min-width: 0; padding: 12px 0 16px; }
+  .stop-title { font-size: 0.9375rem; line-height: 20px; font-weight: 700; color: var(--ink); margin: 0; }
+  .stop-meta { font: 500 0.6875rem/1.4 var(--font-mono); text-transform: uppercase; color: var(--soft); margin: 3px 0 0; }
+  .stop-ico { width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; fill: var(--ink); }
+  .stop--formation .stop-title { font-weight: 600; }
+  .stop--role[data-current] .stop-title { font-size: 1.0625rem; color: #fff; }
+  .here {
+    display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 4px;
+    background: var(--color-accent); color: #08080f; font: 700 0.6875rem/1.3 var(--font-mono); text-transform: uppercase;
+  }
+  .stop-detail { margin-top: 0.5rem; display: grid; gap: 0.5rem; font-size: 0.875rem; color: var(--ink); }
+  .stop-kind { font: 500 0.75rem/1.4 var(--font-mono); text-transform: uppercase; color: var(--soft); margin: 0; }
+  .stop-focus { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; margin: 0; padding: 0; }
+  .stop-focus li { display: flex; align-items: center; gap: 0.5rem; }
+  .stop-text { margin: 0; line-height: 1.55; }
+  .stop--final .stop-text { margin-top: 0.5rem; font-size: 0.875rem; color: var(--ink); }
+  .stop-text--pending { color: var(--soft); font-style: italic; }
+  .stop-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; }
+  .stop-tags li { font: 500 0.75rem/1 var(--font-mono); padding: 0.3125rem 0.5rem; border: 1px solid var(--color-border); border-radius: 6px; color: var(--ink); }
+  .stop-span { margin: 0.5rem 0 0; font: 500 0.6875rem/1.4 var(--font-mono); text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .stop-span--long { color: #fff; font-weight: 700; }
+  .stop-span--now { color: var(--color-accent-light); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 480px) { .exp { --lane: 18px; } }
+  .stop-link { color: inherit; text-decoration: underline; text-decoration-color: var(--color-accent-light); text-underline-offset: 0.2em; }
+  .stop-link:hover { color: var(--color-accent-light); }
+
+  /* --- mejora con JavaScript --- */
+  .stop-btn {
+    all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%;
+    font: inherit; color: inherit; border-radius: 4px;
+  }
+  /* Zona de toque ampliada: al menos ~44 px de alto aunque el título ocupe una sola línea. */
+  .stop-btn { position: relative; }
+  .stop-btn::after { content: ''; position: absolute; inset: -12px 0; }
+  .stop-btn:hover { color: var(--color-accent-light); }
+  .stop-btn:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 3px; }
+  .stop[data-selected] .stop-btn { color: var(--color-accent-light); }
+  /* Parada seleccionada: texto y círculo resaltados */
+  .stop[data-selected] .stop-title { font-weight: 800; }
+  .stop[data-selected] .stop-meta { color: var(--ink); }
+  .stop[data-selected] .stop-ico { fill: var(--color-accent-light); }
+  .stop[data-selected] .dot:not(.dot--current) {
+    background: var(--color-accent-light); border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(51, 205, 226, 0.3);
+  }
+  .stop[data-selected] .dot--current { box-shadow: 0 0 0 5px #0b3139, 0 0 0 9px rgba(51, 205, 226, 0.35); }
+  .exp.is-enhanced .stop--role .stop-detail,
+  .exp.is-enhanced .stop--formation .stop-detail { display: none; }
+  .exp.is-enhanced .stop[data-selected] .stop-detail { display: grid; }
+
+  @media (min-width: 740px) {
+    .exp.is-enhanced .exp-layout { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 2rem; align-items: start; }
+    .exp.is-enhanced .stop .stop-detail,
+    .exp.is-enhanced .stop[data-selected] .stop-detail { display: none; }
+    .exp.is-enhanced .exp-line { max-width: none; }
+    /* El panel queda fijo en vertical; un conector de puntos (SVG calculado por JS) lo une al título de la parada. */
+    .exp.is-enhanced .exp-layout { position: relative; }
+    .exp.is-enhanced .exp-panel {
+      display: block; position: sticky; top: calc(var(--header-height) + 1rem);
+      max-height: calc(100vh - var(--header-height) - 2rem); overflow-y: auto;
+      padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--r-lg); background: var(--color-surface);
+    }
+    .exp-link { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .exp-link path { fill: none; stroke: rgba(51, 205, 226, 0.7); stroke-width: 1; stroke-dasharray: 2 4; }
+    .exp.is-enhanced .stop[data-selected] .stop-title { display: flex; align-items: center; gap: 0.75rem; }
+    .exp.is-enhanced .stop[data-selected] .stop-btn { width: auto; flex: none; }
+    .exp.is-enhanced .stop[data-selected] .stop-title::after {
+      content: ''; flex: 1; min-width: 1rem; height: 1px;
+      background: repeating-linear-gradient(to right, rgba(51, 205, 226, 0.7) 0 2px, transparent 2px 6px);
+    }
+    .exp-panel .panel-title { font-size: 1.375rem; line-height: 1.2; font-weight: 700; margin: 0; }
+    .exp-panel .stop-detail { display: grid; margin-top: 1rem; }
+    .exp-panel .stop-meta { margin-top: 0.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .exp.is-enhanced .exp-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stop-btn { transition: color 0.15s ease; }
+    .stop-meta, .stop-ico { transition: color 0.2s ease, fill 0.2s ease; }
+    .dot { transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.3s ease; }
+    .stop[data-selected] .dot { animation: exp-dot-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    /* El detalle entra con un fundido y un leve desplazamiento (panel en escritorio, desplegable en móvil). */
+    .exp[data-interacted] .exp-panel > *,
+    .exp[data-interacted] .stop[data-selected] .stop-detail { animation: exp-in 0.32s ease-out both; }
+    .exp[data-interacted] .exp-panel > :nth-child(2) { animation-delay: 0.04s; }
+    .exp[data-interacted] .exp-panel > :nth-child(3) { animation-delay: 0.08s; }
+    @keyframes exp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes exp-dot-pop {
+      from { transform: translate(-50%, -50%) scale(1.6); }
+      to { transform: translate(-50%, -50%) scale(1); }
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-experience]');
+  if (root) {
+    const stops = Array.from(root.querySelectorAll<HTMLElement>('.stop[data-stop]'));
+    const panel = root.querySelector<HTMLElement>('#exp-panel')!;
+    const ids = new Set(stops.map((s) => s.dataset.stop!));
+    const current = root.querySelector<HTMLElement>('.stop[data-current]')?.dataset.stop ?? stops[0]?.dataset.stop;
+    const desktop = window.matchMedia('(min-width: 740px)');
+
+    // Nombre de cada parada -> botón (el HTML sin JavaScript ya es completo).
+    for (const stop of stops) {
+      const h = stop.querySelector<HTMLElement>('.stop-title');
+      if (!h) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stop-btn';
+      btn.textContent = h.textContent;
+      btn.addEventListener('click', () => {
+        root.setAttribute('data-interacted', '');
+        select(stop.dataset.stop!, true);
+      });
+      h.textContent = '';
+      h.appendChild(btn);
+    }
+
+    const syncControls = () => {
+      for (const stop of stops) {
+        const btn = stop.querySelector<HTMLElement>('.stop-btn');
+        if (!btn) continue;
+        btn.setAttribute('aria-expanded', stop.hasAttribute('data-selected') ? 'true' : 'false');
+        btn.setAttribute('aria-controls', desktop.matches ? 'exp-panel' : `detail-${stop.dataset.stop}`);
       }
-    });
-  }, { threshold: 0.1 });
+    };
 
-  document.querySelectorAll('.stage-roles').forEach((el) => observer.observe(el));
+    const fillPanel = (stop: HTMLElement) => {
+      panel.replaceChildren();
+      const title = document.createElement('p');
+      title.className = 'panel-title';
+      title.textContent = stop.querySelector('.stop-btn')?.textContent ?? '';
+      const meta = stop.querySelector('.stop-meta')?.cloneNode(true);
+      const detail = stop.querySelector('.stop-detail')?.cloneNode(true) as HTMLElement | undefined;
+      if (detail) detail.removeAttribute('id');
+      panel.append(title);
+      if (meta) panel.append(meta);
+      if (detail) panel.append(detail);
+    };
+
+    // Conector de puntos entre el título de la parada seleccionada y la tarjeta (que queda fija en vertical).
+    const layout = root.querySelector<HTMLElement>('.exp-layout')!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const link = document.createElementNS(NS, 'svg');
+    link.setAttribute('class', 'exp-link');
+    link.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    link.appendChild(path);
+    layout.appendChild(link);
+    const place = () => {
+      const sel = root.querySelector<HTMLElement>('.stop[data-selected]');
+      if (!desktop.matches || !sel) { path.removeAttribute('d'); return; }
+      const lr = layout.getBoundingClientRect();
+      const sr = sel.getBoundingClientRect();
+      const pr = panel.getBoundingClientRect();
+      const x1 = sr.right - lr.left;
+      const y1 = sr.top - lr.top + 22;
+      const x2 = pr.left - lr.left;
+      const y2 = pr.top - lr.top + 22;
+      const mid = (x1 + x2) / 2;
+      const dy = y2 - y1;
+      const rad = Math.min(8, Math.abs(dy) / 2);
+      const dir = Math.sign(dy);
+      path.setAttribute('d', Math.abs(dy) < 2
+        ? `M${x1} ${y1}H${x2}`
+        : `M${x1} ${y1}H${mid - rad}Q${mid} ${y1} ${mid} ${y1 + dir * rad}V${y2 - dir * rad}Q${mid} ${y2} ${mid + rad} ${y2}H${x2}`);
+    };
+    let queued = false;
+    const schedule = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; place(); }); };
+
+    function select(id: string, updateHash: boolean) {
+      const target = ids.has(id) ? id : current!;
+      for (const stop of stops) stop.toggleAttribute('data-selected', stop.dataset.stop === target);
+      const sel = stops.find((s) => s.dataset.stop === target)!;
+      fillPanel(sel);
+      syncControls();
+      place();
+      if (updateHash) history.replaceState(null, '', `#${target}`);
+    }
+
+    const fromHash = () => decodeURIComponent(location.hash.slice(1));
+    root.classList.add('is-enhanced');
+    select(fromHash(), false);
+    window.addEventListener('hashchange', () => {
+      root.setAttribute('data-interacted', '');
+      select(fromHash(), false);
+    });
+    desktop.addEventListener('change', () => { syncControls(); place(); });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('load', place);
+  }
 </script>

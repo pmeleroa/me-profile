@@ -1,7 +1,7 @@
 export const sections = {
   hero: true,
   about: true,
-  experience: false,
+  experience: true,
   skills: false,
   projects: false,
   contact: true,
