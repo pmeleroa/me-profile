@@ -3,6 +3,9 @@
    ============================================================ */
 
 :root {
+  /* El sitio es oscuro de forma nativa: evita el oscurecimiento forzado del navegador */
+  color-scheme: dark;
+
   /* Backgrounds */
   --color-bg:           #08080f;
   --color-bg-2:         #0d0d1a;
