@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import BlogCard from '../../components/BlogCard.astro';
+import BlogHeaderArt from '../../components/BlogHeaderArt.astro';
 import { sections } from '../../data/sections';
 import { seriesIdOf, isLastPartPost } from '../../utils/series';
 import { readingTime } from '../../utils/readingTime';
@@ -42,6 +43,7 @@ const lastPartIds = new Set(
   <Header />
   <main>
     <section class="blog-header">
+      <div class="blog-hero-art" aria-hidden="true"><BlogHeaderArt /></div>
       <div class="container">
         <div class="reveal">
           <span class="section-label">Blog</span>
@@ -299,6 +301,29 @@ const lastPartIds = new Set(
     z-index: 3;
     padding: calc(var(--header-height) + 4rem) 0 3rem;
     text-align: center;
+  }
+
+  .blog-hero-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .blog-hero-art :global(.blog-art) { width: 100%; height: 100%; display: block; }
+  .blog-hero-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 85% at 50% 45%, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 80%, transparent) 55%, transparent 100%),
+      linear-gradient(180deg, transparent 60%, var(--color-bg) 100%);
+  }
+  @media (max-width: 700px) {
+    .blog-hero-art { opacity: 0.55; }
+    .blog-hero-art::after {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 78%, transparent), var(--color-bg));
+    }
   }
 
   .blog-title {
