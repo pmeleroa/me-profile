@@ -1,0 +1,44 @@
+---
+// Ilustración decorativa de la cabecera de /blog: de la voz («Ideas en voz alta») al texto.
+// Estática, sin datos ni JavaScript. Los tonos son los del sitio: cian de acento y los de dominio de /experience.
+const env = [0.18, 0.3, 0.5, 0.36, 0.7, 0.55, 0.9, 0.62, 1, 0.74, 0.46, 0.82, 0.58, 0.34, 0.66, 0.42, 0.28, 0.5, 0.3, 0.2, 0.34, 0.22, 0.14, 0.2];
+const bars = env.map((v, i) => ({ x: 60 + i * 17, h: Math.round(26 + v * 150) }));
+const nodes = [[70, 420], [170, 400], [270, 420], [350, 400]];
+---
+
+<svg class="blog-art" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="blog-grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#8B8BB8" fill-opacity=".35"/></pattern>
+    <radialGradient id="blog-glow"><stop offset="0" stop-color="#00BDD4" stop-opacity=".5"/><stop offset="1" stop-color="#00BDD4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="blog-wave" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#00BDD4"/><stop offset="1" stop-color="#00BDD4" stop-opacity=".15"/></linearGradient>
+  </defs>
+  <rect width="1440" height="520" fill="url(#blog-grid)"/>
+  <circle cx="250" cy="260" r="300" fill="url(#blog-glow)"/>
+  <circle cx="1220" cy="250" r="260" fill="url(#blog-glow)" opacity=".7"/>
+
+  <g fill="none" stroke="#00BDD4" stroke-width="1">
+    <circle cx="150" cy="260" r="90" stroke-opacity=".45"/><circle cx="150" cy="260" r="150" stroke-opacity=".32"/>
+    <circle cx="150" cy="260" r="215" stroke-opacity=".22"/><circle cx="150" cy="260" r="290" stroke-opacity=".13"/>
+    <circle cx="150" cy="260" r="370" stroke-opacity=".07"/>
+  </g>
+  <g fill="url(#blog-wave)">
+    {bars.map((b) => <rect x={b.x} y={260 - b.h / 2} width="8" height={b.h} rx="4"/>)}
+  </g>
+
+  <path d="M 70 420 C 110 420, 130 400, 170 400 S 230 420, 270 420 S 320 400, 350 400" fill="none" stroke="#8B8BB8" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+  {nodes.map(([x, y]) => <circle cx={x} cy={y} r="9" fill="#0b0b1a" stroke="#fff" stroke-width="3"/>)}
+
+  <g fill="none" stroke="#8B8BB8" stroke-opacity=".25" stroke-width="1.5">
+    <rect x="1010" y="70" width="270" height="190" rx="14"/><rect x="1060" y="110" width="270" height="190" rx="14"/>
+  </g>
+  <rect x="1110" y="150" width="270" height="200" rx="14" fill="#14142b" stroke="#00BDD4" stroke-width="2"/>
+  <g stroke-linecap="round" stroke-width="8">
+    <path d="M 1140 185 h 120" stroke="#33CDE2"/>
+    <path d="M 1140 213 h 205 M 1140 233 h 180 M 1140 253 h 150" stroke="#8B8BB8" stroke-opacity=".55" stroke-width="6"/>
+  </g>
+  <rect x="1140" y="274" width="210" height="52" rx="8" fill="#08080f" stroke="#8B8BB8" stroke-opacity=".3"/>
+  <g stroke-linecap="round" stroke-width="6">
+    <path d="M 1154 292 h 38" stroke="#A78BFA"/><path d="M 1200 292 h 56" stroke="#61DAFB"/><path d="M 1154 310 h 24" stroke="#F6AD55"/><path d="M 1186 310 h 62" stroke="#FC8181"/>
+  </g>
+  <rect x="1262" y="303" width="9" height="15" fill="#00BDD4"/>
+</svg>
